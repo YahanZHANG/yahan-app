@@ -529,7 +529,7 @@ class PushTests(NewsTestCase):
 
 class ArticleTextTests(NewsTestCase):
 
-    def test_article_page_is_never_fetched(self):
+    def test_body_is_added_when_summary_is_short(self):
 
         from news.services.article_text import article_input_text
 
@@ -537,14 +537,30 @@ class ArticleTextTests(NewsTestCase):
             self.srf,
             "short",
             processed=False,
-            summary_original="  Kurzer Teaser.  ",
+            summary_original="Kurzer Teaser.",
         )
 
-        with mock.patch("requests.get") as get:
+        html = (
+            "<html><body><nav><p>Menu menu menu menu menu menu menu menu</p></nav>"
+            "<article><p>Der Bundesrat hat heute entschieden, die Praemien zu senken.</p>"
+            "<p>kurz</p>"
+            "<p>Die Massnahme gilt ab Januar 2027 fuer alle Kantone der Schweiz.</p>"
+            "</article></body></html>"
+        )
+
+        response = mock.Mock(text=html)
+        response.raise_for_status = mock.Mock()
+
+        with mock.patch(
+            "news.services.article_text.requests.get",
+            return_value=response,
+        ):
             text = article_input_text(article)
 
-        self.assertEqual(text, "Kurzer Teaser.")
-        get.assert_not_called()
+        self.assertIn("Kurzer Teaser.", text)
+        self.assertIn("Bundesrat hat heute", text)
+        self.assertIn("Januar 2027", text)
+        self.assertNotIn("Menu", text)
 
 
 @override_settings(
@@ -1302,11 +1318,11 @@ class ShortSummaryTests(NewsTestCase):
 
         kwargs = generate.call_args.kwargs
 
-        self.assertIn("最大3文", kwargs["instructions"])
+        self.assertIn("3～5文", kwargs["instructions"])
         self.assertIn("直訳", kwargs["instructions"])
         self.assertNotIn("5～10文", kwargs["instructions"])
-        self.assertNotIn("x" * 1501, kwargs["input_text"])
-        self.assertIn("x" * 1500, kwargs["input_text"])
+        self.assertNotIn("x" * 2501, kwargs["input_text"])
+        self.assertIn("x" * 2500, kwargs["input_text"])
 
         article.refresh_from_db()
 
@@ -1366,7 +1382,7 @@ class ShortSummaryTests(NewsTestCase):
         ):
             ai_enricher.enrich_article(article)
 
-        self.assertIn("最大3文", generate.call_args.kwargs["instructions"])
+        self.assertIn("3～5文", generate.call_args.kwargs["instructions"])
 
     def test_old_long_summaries_are_rewritten_summary_only(self):
 
@@ -1544,8 +1560,13 @@ class SourcePolicyTests(NewsTestCase):
 
         call_command("setup_news_defaults", stdout=mock.MagicMock())
 
-        for name in ["Blick", "Watson", "20 Minuten", "Nau.ch", "SWI swissinfo.ch"]:
+        for name in ["Blick", "Watson"]:
             self.assertFalse(
+                NewsSource.objects.get(name=name).is_active
+            )
+
+        for name in ["20 Minuten", "Nau.ch", "SWI swissinfo.ch"]:
+            self.assertTrue(
                 NewsSource.objects.get(name=name).is_active
             )
 
