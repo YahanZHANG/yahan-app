@@ -4,14 +4,10 @@ from news.models import NewsSource, Topic
 
 
 
-# 許可が取れるまで取得しない媒体（2026-11 利用規約の調査。RSS がなく
-# ページから取得している媒体と、自動取得を禁止している媒体）。
-# 許可が取れるまで取得しない。
+# 利用規約で自動取得（スクレイピング）をはっきり禁止している媒体。
+# 書面の許可が取れるまで取得しない（2026-12 見直し）。
 PAUSED_SOURCES = {
-    "20 Minuten",
     "Blick",
-    "Nau.ch",
-    "SWI swissinfo.ch",
     "Watson",
 }
 
