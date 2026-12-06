@@ -53,7 +53,8 @@
 スマホのブラウザで開いている (まだホーム画面から開いていない) ときだけ html に yapp-installable を付ける。
 「ホーム画面に追加」の入り口 (.yapp-install-only) はそのときだけ出す。
 {% endcomment %}
-<style>html:not(.yapp-installable) .yapp-install-only { display: none !important; }</style>
+<style>html:not(.yapp-installable) .yapp-install-only { display: none !important; }
+html:not(.yapp-standalone) .yapp-standalone-only { display: none !important; }</style>
 <script>
 (function () {
     var ua = navigator.userAgent;
@@ -61,6 +62,8 @@
         || (window.matchMedia("(pointer: coarse)").matches && window.innerWidth < 900);
     var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
     if (mobile && !standalone) document.documentElement.classList.add("yapp-installable");
+    // ホーム画面のアプリ (アドレスバーがない) で開いているとき。「このページを共有」ボタン (.yapp-standalone-only) はそのときだけ出す
+    if (standalone) document.documentElement.classList.add("yapp-standalone");
 })();
 </script>
 
@@ -111,4 +114,9 @@ LINE・Instagram などのアプリの中で開いたときの「ブラウザで
     cursor: pointer;
 }
 </style>
+{% comment %}
+ホーム画面のアプリにはアドレスバーがなく、URL をコピーできない (2026-12-06 友人の声)。
+ヘッダーの共有ボタン [data-yapp-share] (includes/yapp_switcher.html) で、端末の共有メニューかリンクのコピー。static/pwa/share_page.js
+{% endcomment %}
+<script src="{% static 'pwa/share_page.js' %}" defer></script>
 <script src="{% static 'pwa/app_links.js' %}" data-apps="{{ pwa_app_paths }}" defer></script>
