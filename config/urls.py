@@ -1,4 +1,4 @@
-from . import pwa
+from . import bots, pwa
 from news import push_views
 
 from django.contrib import admin
@@ -237,6 +237,12 @@ urlpatterns = [
         "manifest.webmanifest",
         pwa.manifest,
         name="pwa_manifest",
+    ),
+
+    path(
+        "robots.txt",
+        bots.robots_txt,
+        name="robots_txt",
     ),
 
     path(

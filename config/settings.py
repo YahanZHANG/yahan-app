@@ -98,7 +98,15 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+
+    # AI の学習用クローラーなどには小さな 403 だけを返す (通信量の節約, config/bots.py)
+    "config.bots.BlockHeavyBotsMiddleware",
+
     "whitenoise.middleware.WhiteNoiseMiddleware",
+
+    # ページ (HTML) を gzip で圧縮して送る (通信量の節約)。
+    # WhiteNoise より後に置くので、静的ファイルは WhiteNoise の圧縮済みファイルのまま。
+    "django.middleware.gzip.GZipMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
