@@ -1712,6 +1712,7 @@ class DisplaySettings(models.Model):
         ("none", "いつものデザイン"),
         ("halloween", "ハロウィン"),
         ("autumn", "秋（紅葉・食欲の秋）"),
+        ("christmas", "クリスマス"),
     ]
 
     home_season = models.CharField(
@@ -1719,7 +1720,7 @@ class DisplaySettings(models.Model):
         max_length=20,
         choices=SEASON_CHOICES,
         default="auto",
-        help_text="自動: ハロウィンは10月18日〜31日、秋は11月1日〜30日",
+        help_text="自動: ハロウィンは10月18日〜31日、秋は11月1日〜30日、クリスマスは12月1日〜26日",
     )
 
     # HOMEの「注目」タブ。管理者が「注目」に選んだものと、先週のアンケートの結果 (自動) も出る
@@ -1756,6 +1757,9 @@ class DisplaySettings(models.Model):
 
         if today.month == 11:
             return "autumn"
+
+        if today.month == 12 and today.day <= 26:
+            return "christmas"
 
         return ""
 

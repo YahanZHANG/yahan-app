@@ -4821,6 +4821,278 @@ button.washoku-poll-row:hover {
     .washoku-autumn-ground { font-size: 21px; }
 }
 
+/* ---------- HOME上部: クリスマス (表示設定の「季節のデザイン」) ---------- */
+.washoku-season-christmas {
+    position: relative;
+    overflow: hidden;
+    padding: 26px 12px 12px;
+    border: 1px solid rgba(255, 224, 150, 0.5);
+    background:
+        radial-gradient(55% 50% at 84% 14%, rgba(255, 236, 180, 0.28), transparent 70%),
+        linear-gradient(180deg, #0B1530 0%, #14284E 45%, #1F4569 78%, #2C5E7A 100%);
+    box-shadow: 0 0 0 4px rgba(200, 40, 40, 0.14), 0 12px 28px rgba(8, 18, 44, 0.4);
+    color: #F5F8FF;
+}
+
+.washoku-xmas-scene {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.washoku-xmas-moon {
+    position: absolute;
+    top: 26px;
+    right: 9%;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 38%, #FFFBEA, #FBE7A8 70%);
+    box-shadow: 0 0 22px 8px rgba(255, 238, 180, 0.35);
+}
+
+.washoku-xmas-star {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 0 6px 2px rgba(255, 255, 255, 0.6);
+    animation: washoku-xmas-twinkle 3.2s ease-in-out infinite;
+    animation-delay: var(--d);
+}
+
+/* 上の電飾: 線 + ぶら下がる電球が順番に光る */
+.washoku-xmas-lights {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    width: 100%;
+    height: 34px;
+}
+
+.washoku-xmas-bulbs {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    width: 100%;
+    margin: 0;
+}
+
+.washoku-xmas-bulbs span {
+    position: absolute;
+    width: 8px;
+    height: 11px;
+    margin-left: -4px;
+    border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+    background: #FF5252;
+    color: #FF5252;
+    border-top: 3px solid #2E4636;
+    animation: washoku-xmas-bulb 1.6s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.4s);
+}
+
+.washoku-xmas-bulbs span:nth-child(4n+2) { background: #FFD54F; color: #FFD54F; }
+.washoku-xmas-bulbs span:nth-child(4n+3) { background: #69F0AE; color: #69F0AE; }
+.washoku-xmas-bulbs span:nth-child(4n+4) { background: #64B5F6; color: #64B5F6; }
+
+.washoku-xmas-snowfield {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 30%;
+}
+
+.washoku-xmas-tree {
+    position: absolute;
+    bottom: 4px;
+    left: -6px;
+    width: 64px;
+    height: 84px;
+    filter: drop-shadow(0 3px 4px rgba(4, 10, 30, 0.45));
+}
+
+.washoku-xmas-tree.is-small {
+    left: auto;
+    right: -4px;
+    bottom: 6px;
+    width: 46px;
+    height: 60px;
+}
+
+.washoku-xmas-ball {
+    animation: washoku-xmas-blink 2.4s ease-in-out infinite;
+}
+
+.washoku-xmas-ball.is-2 { animation-delay: -0.8s; }
+.washoku-xmas-ball.is-3 { animation-delay: -1.6s; }
+
+.washoku-xmas-treestar {
+    transform-box: fill-box;
+    transform-origin: 50% 55%;
+    animation: washoku-xmas-treestar 3s ease-in-out infinite;
+}
+
+.washoku-xmas-snow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.washoku-xmas-hello {
+    position: relative;
+    z-index: 2;
+    margin: 0 0 2px;
+    font-family: "Mountains of Christmas", "Georgia", serif;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.04em;
+    text-align: center;
+    background: linear-gradient(100deg, #FFD36B 0%, #FFF8DC 45%, #FFC14A 55%, #FFD36B 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 1px 3px rgba(4, 10, 30, 0.7));
+    animation: washoku-xmas-shine 5s linear infinite;
+}
+
+.washoku-season-christmas .washoku-pick-title {
+    position: relative;
+    z-index: 2;
+    color: #FFFFFF;
+    text-shadow: 0 2px 6px rgba(4, 10, 30, 0.6);
+}
+
+.washoku-season-christmas .washoku-pickers {
+    position: relative;
+    z-index: 2;
+}
+
+/* 雪の夜に浮かぶ、すりガラスのカード */
+.washoku-season-christmas .washoku-picker {
+    border: 1px solid rgba(220, 235, 255, 0.55);
+    background: rgba(230, 240, 255, 0.18);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 6px 16px rgba(4, 10, 30, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    color: #FFFFFF;
+}
+
+.washoku-season-christmas .washoku-picker strong {
+    text-shadow: 0 1px 3px rgba(4, 10, 30, 0.7);
+}
+
+.washoku-season-christmas .washoku-picker span {
+    animation: washoku-xmas-bob 3s ease-in-out infinite;
+}
+
+.washoku-season-christmas .washoku-picker:nth-child(3) span {
+    animation-delay: -1.5s;
+}
+
+/* おまかせは、赤いオーナメントのように光る */
+.washoku-season-christmas .washoku-picker.washoku-picker-random {
+    border: 2px solid #FFD36B;
+    background: radial-gradient(circle at 50% 28%, #FF6B5E, #D32F2F 55%, #9E1B1B);
+    box-shadow: 0 0 20px rgba(255, 90, 80, 0.55), 0 8px 18px rgba(4, 10, 30, 0.45);
+    color: #FFFFFF;
+    animation: washoku-xmas-glow 2.8s ease-in-out infinite;
+}
+
+.washoku-season-christmas .washoku-picker.washoku-picker-random strong {
+    text-shadow: 0 1px 2px rgba(80, 0, 0, 0.6);
+}
+
+.washoku-season-christmas .washoku-picker-random span {
+    animation: washoku-xmas-shake 4s ease-in-out infinite;
+}
+
+.washoku-xmas-ground {
+    position: relative;
+    z-index: 2;
+    margin: 10px 0 -4px;
+    font-size: 16px;
+    letter-spacing: 0.4em;
+    text-align: center;
+}
+
+.washoku-xmas-ground span {
+    display: inline-block;
+    animation: washoku-xmas-bob 2.4s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.3s);
+}
+
+@keyframes washoku-xmas-twinkle {
+    0%, 100% { opacity: 0.25; transform: scale(0.7); }
+    50% { opacity: 1; transform: scale(1.2); }
+}
+
+@keyframes washoku-xmas-bulb {
+    0%, 100% { opacity: 0.35; box-shadow: none; }
+    50% { opacity: 1; box-shadow: 0 2px 10px 3px currentColor; }
+}
+
+@keyframes washoku-xmas-blink {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+}
+
+@keyframes washoku-xmas-treestar {
+    0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 2px #FFE082); }
+    50% { transform: scale(1.15) rotate(8deg); filter: drop-shadow(0 0 7px #FFE082); }
+}
+
+@keyframes washoku-xmas-shine {
+    0% { background-position: 120% 0; }
+    100% { background-position: -100% 0; }
+}
+
+@keyframes washoku-xmas-bob {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-4px) rotate(4deg); }
+}
+
+@keyframes washoku-xmas-glow {
+    0%, 100% { box-shadow: 0 0 12px rgba(255, 90, 80, 0.4), 0 8px 18px rgba(4, 10, 30, 0.45); }
+    50% { box-shadow: 0 0 28px rgba(255, 120, 100, 0.85), 0 8px 18px rgba(4, 10, 30, 0.45); }
+}
+
+/* プレゼントがときどき「ゆさゆさ」揺れる */
+@keyframes washoku-xmas-shake {
+    0%, 70%, 100% { transform: rotate(0deg) scale(1); }
+    74% { transform: rotate(-14deg) scale(1.08); }
+    78% { transform: rotate(12deg) scale(1.08); }
+    82% { transform: rotate(-8deg) scale(1.05); }
+    86% { transform: rotate(5deg) scale(1.02); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .washoku-season-christmas,
+    .washoku-season-christmas * {
+        animation: none !important;
+    }
+
+    .washoku-xmas-bulbs span,
+    .washoku-xmas-star {
+        opacity: 0.9;
+    }
+}
+
+@media (min-width: 900px) {
+    .washoku-season-christmas { padding-top: 32px; }
+    .washoku-xmas-hello { font-size: 32px; }
+    .washoku-xmas-moon { width: 44px; height: 44px; right: 12%; }
+    .washoku-xmas-tree { width: 96px; height: 126px; left: 8px; }
+    .washoku-xmas-tree.is-small { width: 70px; height: 92px; right: 10px; }
+    .washoku-xmas-ground { font-size: 21px; }
+}
+
 /* スマホのブラウザで開いている人にだけ出す「アプリにする」 (Swiss News と同じ形) */
 .washoku-install-pill {
     flex: none;
