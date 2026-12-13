@@ -1,0 +1,24 @@
+{% extends "chiebukuro/base.html" %}
+{% block title %}コラム | スイス掲示板{% endblock %}
+{% block content %}
+<h1 class="cb-page-title">コラム</h1>
+<p class="cb-page-lead">スイスで暮らしはじめた人がつまずきやすいことを、まとめて読めるようにしました。くわしいことは、掲示板で気軽に質問してください。</p>
+{% if user.is_staff and not columns_open %}<p class="cb-staff-note">いまは運営だけが見られます（管理画面「掲示板の設定」の「コラムをみんなに見せる」で公開）。下書きも運営には見えています。</p>{% endif %}
+
+{% for group in groups %}
+<section class="cb-block cb-block-flat cb-colgroup">
+    <header class="cb-block-head"><h2>{{ group.label }}</h2></header>
+    {% for column in group.columns %}
+    <a href="{% url 'chiebukuro:column' column.pk %}" class="cb-colrow">
+        <span class="cb-colrow-main">
+            <strong>{{ column.title }}</strong>
+            {% if column.lead %}<small>{{ column.lead }}</small>{% endif %}
+        </span>
+        <span class="cb-colrow-tags">{% if column.kind == "links" %}<b class="cb-coltag">リンク集</b>{% endif %}{% if column.status == "draft" %}<b class="cb-coltag is-draft">下書き</b>{% endif %}</span>
+    </a>
+    {% endfor %}
+</section>
+{% empty %}
+<div class="cb-empty"><p>まだコラムはありません。{% if user.is_staff %}管理画面の「コラム・リンク集」から追加できます。{% endif %}</p></div>
+{% endfor %}
+{% endblock %}

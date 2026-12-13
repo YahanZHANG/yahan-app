@@ -1,0 +1,36 @@
+{% extends "chiebukuro/base.html" %}
+{% load board %}
+{% block title %}{{ column.title }} | スイス掲示板{% endblock %}
+{% block content %}
+<p class="cb-back"><a href="{% url 'chiebukuro:columns' %}">{% include "chiebukuro/_icon.html" with name="back" %}コラム</a></p>
+<article class="cb-block cb-block-pad cb-column">
+    <p class="cb-column-meta">{{ column.get_category_display }}{% if column.kind == "links" %}・リンク集{% endif %}{% if column.status == "draft" %} <b class="cb-coltag is-draft">下書き（運営だけに見えています）</b>{% endif %}</p>
+    <h1 class="cb-column-title">{{ column.title }}</h1>
+    {% if column.lead %}<p class="cb-column-lead">{{ column.lead }}</p>{% endif %}
+    <div class="cb-column-body">{{ column.body|column_body }}</div>
+
+    {% if links %}
+    <section class="cb-column-links">
+        <h2>{% if column.kind == "links" %}リンク集{% else %}参考にしたページ・くわしい情報{% endif %}</h2>
+        <ul>
+        {% for link in links %}
+            <li><a href="{{ link.url }}"{% if link.url|slice:":1" != "/" %} target="_blank" rel="noopener nofollow"{% endif %}>{{ link.title }}</a>{% if link.note %}<small>{{ link.note }}</small>{% endif %}</li>
+        {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+    <p class="cb-note">{% if column.checked_at %}{{ column.checked_at|date:"Y年n月" }}時点の情報です。{% endif %}ルールや料金は、住んでいる州・市町村や時期によって変わることがあります。最新の情報はリンク先でご確認ください。</p>
+    {% if user.is_staff %}<p class="cb-note"><a href="{% url 'admin:chiebukuro_column_change' column.pk %}">🛠 管理画面で編集する</a></p>{% endif %}
+</article>
+
+<p class="cb-column-ask">わからないことや、自分の場合はどうなの？と思ったら <a href="{% url 'chiebukuro:ask' %}" data-ask-open>掲示板で質問する</a></p>
+
+{% if others %}
+<section class="cb-block cb-block-flat cb-colgroup">
+    <header class="cb-block-head"><h2>{{ column.get_category_display }}のほかのコラム</h2></header>
+    {% for other in others %}
+    <a href="{% url 'chiebukuro:column' other.pk %}" class="cb-colrow"><span class="cb-colrow-main"><strong>{{ other.title }}</strong></span>{% if other.status == "draft" %}<span class="cb-colrow-tags"><b class="cb-coltag is-draft">下書き</b></span>{% endif %}</a>
+    {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

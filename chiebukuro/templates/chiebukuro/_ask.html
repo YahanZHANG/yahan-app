@@ -1,8 +1,7 @@
 {% comment %}質問のポップアップ (base.html でどのページにも置く)。data-ask-open のボタン (HOMEの1行・質問するボタン) で開き、
 その場で書いて送れる (2026-11-16 Taro: 別ページに行かず、気軽に)。JS がないときは /ask/ のページへ。
-自動で出すのは HOME だけ: その日1回目に HOME を開いたとき、少し読んでもらってから (12秒後) 「質問してみませんか？」(その場で書いて送れる)。
-2回目は「今日のひとこと」(_daily.html)。質問の例は、実際の質問から日替わり。(2026-11-16 Taro: 見出し・説明・「あとで」はなし。できるだけシンプルに)
-window.cbAskShown: このポップアップを出したか (出したら、今日のひとことは次に開いたときに)。{% endcomment %}
+自動では出さない (2026-12-13 Taro: ポップアップで質問を促すのはやめる)。質問の例は、実際の質問から日替わり。(2026-11-16 Taro: 見出し・説明・「あとで」はなし。できるだけシンプルに)
+window.cbAskShown: ほかのポップアップの判定用 (お礼・お知らせが出たら true)。{% endcomment %}
 <dialog class="cb-daily cb-askpop" id="cb-askpop" aria-label="質問する">
     <div class="cb-daily-box">
         <button type="button" class="cb-askpop-x" data-askpop-close aria-label="閉じる">×</button>
@@ -19,10 +18,6 @@ window.cbAskShown: このポップアップを出したか (出したら、今�
 (function () {
     var dialog = document.getElementById("cb-askpop");
     if (!dialog || !dialog.showModal) return;
-    var day = "{% now 'Y-m-d' %}";
-    var WEEK = 7 * 24 * 60 * 60 * 1000;
-    function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
-    function write(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
 
     function show(manual) {
         dialog.classList.toggle("is-manual", !!manual);
@@ -43,26 +38,8 @@ window.cbAskShown: このポップアップを出したか (出したら、今�
         show(true);
     });
 
-    {% if request.resolver_match.url_name == "home" %}
-    // その日に HOME を開いた回数 (今日のひとこと・登録のおすすめも使う)
-    var opens = {};
-    try { opens = JSON.parse(read("cb_home_opens") || "{}"); } catch (e) {}
-    var count = opens.day === day ? opens.count + 1 : 1;
-    write("cb_home_opens", JSON.stringify({ day: day, count: count }));
-    window.cbAskShown = false;
-    // はじめて開いたとき (アンケートのお礼が出たとき) は出さない。今日のひとことも出さない
-    // お知らせのポップアップが出たときも同じ (1回に1つだけ)
-    if (window.cbThanksShown || window.cbNoticeShown) { window.cbAskShown = true; return; }
-
-    var snoozed = Number(read("cb_askpop_until") || 0) > Date.now();
-    if (count !== 1 || snoozed || read("cb_askpop_day") === day || location.hash) return;
-    window.cbAskShown = true;
-    write("cb_askpop_day", day);
-    setTimeout(function () {
-        // 12秒のあいだに、ほかのポップアップが開いていたり、入力中だったりしたら出さない
-        if (document.querySelector("dialog[open]") || (document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName))) return;
-        show(false);
-    }, 12000);
-    {% endif %}
+    // 2026-12-13 Taro: HOME を開いたときに「質問してみませんか？」を自動で出すのはやめた。ボタンで開くときだけ
+    // アンケートのお礼・お知らせのポップアップが出たときは、ほかのポップアップ (今日のひとこと) もその回は出さない
+    window.cbAskShown = !!(window.cbThanksShown || window.cbNoticeShown);
 })();
 </script>

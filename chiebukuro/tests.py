@@ -117,10 +117,10 @@ class SurveyImportTests(BoardTestCase):
     def test_home_new_questions_and_ask_popup(self):
         Question.objects.create(body="新しい質問です", theme="life", author=self.alice)
         page = self.client.get(reverse("chiebukuro:home"))
-        # 1回目に開いたとき (12秒後) のポップアップは「質問してみませんか」(書いて送れる)
+        # 質問のポップアップはボタンで開くときだけ。自動では出さない (2026-12-13 Taro)
         self.assertContains(page, 'id="cb-askpop"')
-        self.assertContains(page, "count !== 1")
-        self.assertContains(page, "12000")
+        self.assertNotContains(page, "12000")
+        self.assertNotContains(page, "cb_askpop_day")
         self.assertNotContains(page, "この質問、わかりますか？")
 
     def test_board_answers_count_in_survey(self):
@@ -1554,3 +1554,94 @@ class HomeNoticesTests(TestCase):
         self.assertContains(page, "<h2>宣伝</h2>", html=False)
         self.assertContains(page, "絵本の会")
         self.assertNotContains(page, "架空の会")
+
+
+class TabMenuTests(BoardTestCase):
+    """スマホ下のメニュー (2026-12-13 Taro): HOME + 自分で選んだ3つ + その他"""
+
+    def tabbar(self, response):
+        html = response.content.decode()
+        start = html.index('<nav class="cb-tabbar"')
+        return html[start:html.index("</nav>", start)]
+
+    def test_default_menu(self):
+        bar = self.tabbar(self.client.get(reverse("chiebukuro:home")))
+        self.assertLess(bar.index("HOME"), bar.index("質問"))
+        self.assertLess(bar.index("質問"), bar.index("アンケート"))
+        self.assertLess(bar.index("アンケート"), bar.index("つぶやき"))
+        self.assertNotIn("ゆずりあい", bar)
+        self.assertIn("その他", bar)
+
+    def test_guest_choice_is_kept_in_cookie(self):
+        response = self.client.post(reverse("chiebukuro:tab_menu"), {"tab1": "items", "tab2": "questions", "tab3": "notices"})
+        self.assertEqual(response.cookies["cb_tabs"].value, "items,questions,notices")
+        bar = self.tabbar(self.client.get(reverse("chiebukuro:home")))
+        self.assertLess(bar.index("ゆずりあい"), bar.index("質問"))
+        self.assertLess(bar.index("質問"), bar.index("宣伝"))
+        self.assertNotIn("アンケート", bar)
+
+    def test_member_choice_is_saved_on_profile_and_duplicates_refused(self):
+        self.client.force_login(self.alice)
+        response = self.client.post(reverse("chiebukuro:tab_menu"), {"tab1": "posts", "tab2": "posts", "tab3": "polls"})
+        self.assertContains(response, "3つとも、ちがうものを選んでください。")
+        self.assertFalse(BoardProfile.objects.filter(user=self.alice).exclude(tab_menu="").exists())
+        self.client.post(reverse("chiebukuro:tab_menu"), {"tab1": "lending", "tab2": "posts", "tab3": "polls"})
+        self.assertEqual(BoardProfile.objects.get(user=self.alice).tab_menu, "lending,posts,polls")
+        del self.client.cookies["cb_tabs"]
+        bar = self.tabbar(self.client.get(reverse("chiebukuro:home")))
+        self.assertIn("貸し借り", bar)
+        self.assertNotIn("質問", bar)
+        self.client.post(reverse("chiebukuro:tab_menu"), {"reset": "1"})
+        self.assertEqual(BoardProfile.objects.get(user=self.alice).tab_menu, "questions,polls,posts")
+
+
+class ChristmasAndPopupTests(BoardTestCase):
+
+    def test_christmas_design_on_home(self):
+        BoardSettings.objects.filter(pk=1).update(hero_season="christmas")
+        response = self.client.get(reverse("chiebukuro:home"))
+        self.assertContains(response, "cb-xmas-scene")
+        self.assertContains(response, "christmas_snow")
+        self.assertContains(response, "cb-garland")
+        BoardSettings.objects.filter(pk=1).update(hero_season="none")
+        response = self.client.get(reverse("chiebukuro:home"))
+        self.assertNotContains(response, "cb-xmas-scene")
+        self.assertNotContains(response, "cb-garland")
+
+
+class ColumnTests(BoardTestCase):
+    """コラム (2026-12-13): いまは運営だけ"""
+
+    def test_columns_are_staff_only_until_opened(self):
+        from .models import Column
+
+        self.assertTrue(Column.objects.filter(title="お医者さんにかかるには", status="draft").exists())
+        self.assertEqual(self.client.get(reverse("chiebukuro:columns")).status_code, 404)
+        self.assertNotContains(self.client.get(reverse("chiebukuro:home")), "/swiss-board/columns/")
+
+        staff = User.objects.create_user("staff", password=PASSWORD, is_staff=True)
+        self.client.force_login(staff)
+        response = self.client.get(reverse("chiebukuro:columns"))
+        self.assertContains(response, "お医者さんにかかるには")
+        self.assertContains(response, "下書き")
+        column = Column.objects.get(title="お医者さんにかかるには")
+        page = self.client.get(reverse("chiebukuro:column", args=[column.pk]))
+        self.assertContains(page, "<h2>まず知っておきたいこと</h2>", html=False)
+        self.assertContains(page, "<li>144：救急車</li>", html=False)
+        self.assertContains(page, "hallo.sg.ch")
+
+        # みんなに公開: 「公開」にしたものだけ
+        self.client.logout()
+        BoardSettings.objects.filter(pk=1).update(columns_open=True)
+        self.assertNotContains(self.client.get(reverse("chiebukuro:columns")), "お医者さんにかかるには")
+        self.assertEqual(self.client.get(reverse("chiebukuro:column", args=[column.pk])).status_code, 404)
+        Column.objects.filter(pk=column.pk).update(status="published")
+        self.assertContains(self.client.get(reverse("chiebukuro:column", args=[column.pk])), "お医者さんにかかるには")
+
+    def test_body_escapes_html(self):
+        from .templatetags.board import column_body
+
+        html = column_body("<script>x</script>\n- https://example.com\n\n## 見出し")
+        self.assertNotIn("<script>", html)
+        self.assertIn('href="https://example.com"', html)
+        self.assertIn("<h2>見出し</h2>", html)

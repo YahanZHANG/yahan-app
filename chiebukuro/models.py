@@ -13,6 +13,7 @@
 from datetime import timedelta
 
 from django.conf import settings
+from django.core.validators import RegexValidator
 from django.db import models
 from django.utils import timezone
 
@@ -49,6 +50,11 @@ class BoardSettings(models.Model):
         choices=SEASON_CHOICES,
         default="auto",
         help_text="自動: 春 4/1〜4/25、建国記念日 7/25〜8/1、ハロウィン 10/18〜10/31、秋 11月、クリスマス 12/1〜12/26、お正月 12/30〜1/7",
+    )
+    columns_open = models.BooleanField(
+        "コラムをみんなに見せる",
+        default=False,
+        help_text="オフの間、コラム・リンク集は運営 (スタッフ) だけが見られます。オンにすると、「公開」にしたコラムがみんなに見えます。",
     )
     preview_key = models.CharField(
         "先行公開のリンクの鍵",
@@ -531,6 +537,12 @@ class BoardProfile(models.Model):
 
     pattern = models.CharField("着せかえの模様", max_length=20, choices=Pattern.choices, default="", blank=True)
     pattern_auto = models.BooleanField("12時間ごとに模様を変える", default=False)
+    tab_menu = models.CharField(
+        "スマホ下のメニュー",
+        max_length=60,
+        blank=True,
+        help_text="HOME のとなりに並べる3つ (左から順に、カンマ区切り)。空ならいつもの 質問・アンケート・つぶやき",
+    )
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -968,3 +980,77 @@ class PushDevice(models.Model):
     class Meta:
         verbose_name = "プッシュ通知の端末"
         verbose_name_plural = "プッシュ通知の端末"
+
+
+class Column(models.Model):
+    """コラム・リンク集 (2026-12-13 Taro): Q&A では答えが集まりにくい、暮らしの基本をまとめる。
+    いまは運営だけが見られる (掲示板の設定「コラムをみんなに見せる」で公開)。
+    本文の書き方: 空行で段落、「## 」で始まる行は見出し、「- 」で始まる行は箇条書き。URL は自動でリンクになる"""
+
+    class Category(models.TextChoices):
+        HOME = "home", "住まい・暮らし"
+        HEALTH = "health", "病院・健康"
+        TRANSPORT = "transport", "電車・旅行"
+        MONEY = "money", "お金・手続き"
+        PEOPLE = "people", "人とのつながり"
+        SHOPPING = "shopping", "買いもの"
+        CULTURE = "culture", "マナー・文化"
+
+    class Kind(models.TextChoices):
+        COLUMN = "column", "コラム"
+        LINKS = "links", "リンク集"
+
+    class Status(models.TextChoices):
+        DRAFT = "draft", "下書き"
+        PUBLISHED = "published", "公開"
+
+    title = models.CharField("タイトル", max_length=120)
+    category = models.CharField("カテゴリー", max_length=20, choices=Category.choices, default=Category.HOME)
+    kind = models.CharField("種類", max_length=10, choices=Kind.choices, default=Kind.COLUMN)
+    lead = models.CharField("ひとことの説明", max_length=200, blank=True, help_text="一覧に出る、1〜2行の説明")
+    body = models.TextField(
+        "本文",
+        blank=True,
+        help_text="空行で段落。「## 」で始まる行は見出し、「- 」で始まる行は箇条書き。URL は自動でリンクになります。",
+    )
+    status = models.CharField("状態", max_length=10, choices=Status.choices, default=Status.DRAFT)
+    order = models.PositiveIntegerField("並び順", default=100, help_text="小さいほど上")
+    checked_at = models.DateField("内容を確認した日", null=True, blank=True, help_text="ページに「◯年◯月時点の情報です」と出ます")
+    created_at = models.DateTimeField("作成日時", auto_now_add=True)
+    updated_at = models.DateTimeField("更新日時", auto_now=True)
+
+    class Meta:
+        verbose_name = "コラム・リンク集"
+        verbose_name_plural = "コラム・リンク集"
+        ordering = ["order", "-updated_at"]
+
+    def __str__(self):
+        return self.title
+
+    def get_absolute_url(self):
+        from django.urls import reverse
+
+        return reverse("chiebukuro:column", args=[self.pk])
+
+
+class ColumnLink(models.Model):
+    """コラムの参考リンク・リンク集の1行"""
+
+    column = models.ForeignKey(Column, on_delete=models.CASCADE, related_name="links")
+    title = models.CharField("リンクの名前", max_length=120)
+    url = models.CharField(
+        "URL",
+        max_length=500,
+        help_text="https:// から始まる URL。Yapp の中のページなら /washoku/stores/ のように / から始めても OK",
+        validators=[RegexValidator(r"^(https?://|/)", "https:// か / から始めてください。")],
+    )
+    note = models.CharField("ひとこと", max_length=200, blank=True)
+    order = models.PositiveIntegerField("並び順", default=0)
+
+    class Meta:
+        verbose_name = "リンク"
+        verbose_name_plural = "参考リンク"
+        ordering = ["order", "pk"]
+
+    def __str__(self):
+        return self.title

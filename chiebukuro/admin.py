@@ -16,6 +16,8 @@ from django.urls import path, reverse
 from django.utils.html import format_html
 
 from .models import (
+    Column,
+    ColumnLink,
     Answer,
     BoardSettings,
     Item,
@@ -40,8 +42,8 @@ from .services import import_from_survey
 @admin.register(BoardSettings)
 class BoardSettingsAdmin(admin.ModelAdmin):
 
-    list_display = ["__str__", "is_open", "hero_season", "release_start", "release_first", "release_per_day", "release_open_first", "release_open_per_day", "queued_count", "rules_updated_at", "updated_at"]
-    list_editable = ["is_open", "hero_season", "release_start", "release_first", "release_per_day", "release_open_first", "release_open_per_day"]
+    list_display = ["__str__", "is_open", "hero_season", "columns_open", "release_start", "release_first", "release_per_day", "release_open_first", "release_open_per_day", "queued_count", "rules_updated_at", "updated_at"]
+    list_editable = ["is_open", "hero_season", "columns_open", "release_start", "release_first", "release_per_day", "release_open_first", "release_open_per_day"]
     readonly_fields = ["preview_key"]
     list_display_links = ["__str__"]
     change_list_template = "admin/chiebukuro/boardsettings/change_list.html"
@@ -453,3 +455,22 @@ class PopupNoticeAdmin(admin.ModelAdmin):
     list_display = ["title", "is_active", "show_until", "created_at"]
     list_editable = ["is_active"]
     fields = ["title", "body", "link_url", "link_label", "is_active", "show_until", "created_at"]
+
+
+class ColumnLinkInline(admin.TabularInline):
+    model = ColumnLink
+    extra = 2
+    fields = ["title", "url", "note", "order"]
+
+
+@admin.register(Column)
+class ColumnAdmin(admin.ModelAdmin):
+    """コラム・リンク集 (2026-12-13)。「掲示板の設定」の「コラムをみんなに見せる」がオフの間は、運営だけが見られます"""
+
+    list_display = ["title", "category", "kind", "status", "order", "checked_at", "updated_at"]
+    list_editable = ["status", "order"]
+    list_filter = ["status", "category", "kind"]
+    search_fields = ["title", "lead", "body"]
+    fields = ["title", "category", "kind", "lead", "body", "status", "order", "checked_at"]
+    inlines = [ColumnLinkInline]
+    view_on_site = True

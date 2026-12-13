@@ -30,6 +30,7 @@ from .daily import past_cards, today_card
 from .events import day_events
 from .japan_calendar import moon_path, today_info
 from .models import (
+    Column,
     BOARD_REGION_CHOICES,
     THEME_CHOICES,
     Answer,
@@ -245,14 +246,67 @@ def board_color(user):
     return board_look(user)[0]
 
 
+# スマホ下のメニュー (2026-12-13 Taro): いちばん左は HOME で固定。となりの3つは、この6つから自分で選んで並べる。
+# 選ばなかったものは「その他」に入る。ログイン中はプロフィール、ログインしていない人はクッキーに覚える
+TAB_CHOICES = [
+    ("questions", "質問", "questions", "chiebukuro:questions"),
+    ("polls", "アンケート", "poll", "chiebukuro:polls"),
+    ("posts", "つぶやき", "posts", "chiebukuro:posts"),
+    ("items", "ゆずりあい", "items", "chiebukuro:items"),
+    ("lending", "貸し借り", "swap", "chiebukuro:lending"),
+    ("notices", "宣伝", "notices", "chiebukuro:notices"),
+]
+TAB_KEYS = [choice[0] for choice in TAB_CHOICES]
+TAB_DEFAULT = ["questions", "polls", "posts"]
+TAB_COOKIE = "cb_tabs"
+
+
+def clean_tabs(value):
+    """"questions,polls,posts" → ちがう3つのリスト。おかしな値ならいつもの3つ"""
+
+    keys = list(dict.fromkeys(key for key in (value or "").split(",") if key in TAB_KEYS))
+    return keys if len(keys) == 3 else list(TAB_DEFAULT)
+
+
+def tab_keys(request):
+    """この人の、HOME のとなりに並べる3つ"""
+
+    if request.user.is_authenticated:
+        saved = BoardProfile.objects.filter(user=request.user).values_list("tab_menu", flat=True).first()
+        if saved:
+            return clean_tabs(saved)
+    return clean_tabs(request.COOKIES.get(TAB_COOKIE))
+
+
+def tab_links(request, tab):
+    """下のメニューに並べる3つと、「その他」に入る残り"""
+
+    chosen = tab_keys(request)
+    links = {
+        key: {"key": key, "label": label, "icon": icon, "url": reverse(url_name), "on": key == tab}
+        for key, label, icon, url_name in TAB_CHOICES
+    }
+    return [links[key] for key in chosen], [links[key] for key in TAB_KEYS if key not in chosen]
+
+
 def board_context(request, tab, region=None):
     fab = FAB.get(tab)
     color, pattern = board_look(request.user)
+    board = BoardSettings.current()
+    tab_menu, more_menu = tab_links(request, tab)
     return {
+        "tab_menu": tab_menu,
+        "more_menu": more_menu,
+        "more_on": tab == "columns" or any(link["on"] for link in more_menu),
+        # 季節のデザイン (管理画面「掲示板の設定」。自動ならクリスマスは12/1〜12/26)。いまはクリスマスだけ見た目がある
+        "board_season": board.season(timezone.localdate()),
         "board_color": color,
         "board_pattern": pattern,
         "tab": tab,
-        "board_is_open": BoardSettings.current().is_open,
+        "board_is_open": board.is_open,
+        # コラム (2026-12-13): いまは運営だけ。「コラムをみんなに見せる」をオンにすると、みんなのメニューにも出る
+        "show_columns": request.user.is_staff or board.columns_open,
+        "board_columns_open": board.columns_open,
         "board_preview": getattr(request, "board_preview", False),
         "unread": unread_notifications(request.user),
         "fab_label": fab[0] if fab else "",
@@ -420,7 +474,7 @@ def home(request):
     """
     HOME (2026-11-16 Taro: 知恵袋がいちばん前): 質問の4つの枠 (知りたい人が多い・回答が多い・新着・
     回答を待っている) → ゆずりあい → つぶやきの注目・アンケート・広告 → おでかけ・ニュースは最後。
-    ポップアップ: その日1回目に開いたら「今日のひとこと」、2回目は「質問してみませんか」。
+    ポップアップ: その日1回目に開いたら「今日のひとこと」。質問のポップアップは自動では出さない (2026-12-13 Taro)。
     """
 
     import uuid
@@ -1948,6 +2002,43 @@ def settings_view(request):
 
 
 @board_open
+def tab_menu(request):
+    """スマホ下のメニューを選ぶ (2026-12-13 Taro)。ログインしていなくても使える (この端末だけ)"""
+
+    picked = tab_keys(request)
+    error = ""
+    if request.method == "POST":
+        if request.POST.get("reset"):
+            picked = list(TAB_DEFAULT)
+        else:
+            picked = [request.POST.get(f"tab{number}", "") for number in (1, 2, 3)]
+        if len(set(picked)) != 3 or not all(key in TAB_KEYS for key in picked):
+            error = "3つとも、ちがうものを選んでください。"
+        else:
+            value = ",".join(picked)
+            if request.user.is_authenticated:
+                board_profile, _ = BoardProfile.objects.get_or_create(user=request.user)
+                board_profile.tab_menu = value
+                board_profile.save(update_fields=["tab_menu", "updated_at"])
+            messages.success(request, "下のメニューを変更しました。")
+            response = redirect("chiebukuro:tab_menu")
+            response.set_cookie(TAB_COOKIE, value, max_age=400 * 86400, samesite="Lax")
+            return response
+
+    return render(
+        request,
+        "chiebukuro/tab_menu.html",
+        {
+            **board_context(request, "tabmenu"),
+            "choices": [(key, label) for key, label, _, _ in TAB_CHOICES],
+            "picked": picked,
+            "slots": [(number, picked[number - 1] if len(picked) >= number else "") for number in (1, 2, 3)],
+            "error": error,
+        },
+    )
+
+
+@board_open
 @login_required
 def kisekae(request):
     """着せかえ: 色 (6色) と日本の模様 (2026-11-18 Taro: 読むのに邪魔にならない、うすい和柄の背景)"""
@@ -2563,3 +2654,53 @@ def delete_mine(request, kind, pk):
         messages.success(request, "返信を消しました。")
         return redirect(reverse("chiebukuro:post", args=[reply.post_id]) + "#replies")
     raise Http404
+
+
+def columns_visible(request):
+    """コラムを見られるか: 運営はいつも。ほかの人は「コラムをみんなに見せる」がオンのときだけ"""
+
+    return request.user.is_staff or BoardSettings.current().columns_open
+
+
+@board_open
+def column_list(request):
+    """コラム・リンク集 (2026-12-13 Taro)。カテゴリーごとに並べる。運営には下書きも出る"""
+
+    if not columns_visible(request):
+        raise Http404
+    columns = Column.objects.all()
+    if not request.user.is_staff:
+        columns = columns.filter(status=Column.Status.PUBLISHED)
+    groups = []
+    for value, label in Column.Category.choices:
+        rows = [column for column in columns if column.category == value]
+        if rows:
+            groups.append({"label": label, "columns": rows})
+    return render(
+        request,
+        "chiebukuro/columns.html",
+        {**board_context(request, "columns"), "groups": groups, "columns_open": BoardSettings.current().columns_open},
+    )
+
+
+@board_open
+def column_detail(request, pk):
+    if not columns_visible(request):
+        raise Http404
+    column = get_object_or_404(Column, pk=pk)
+    if column.status != Column.Status.PUBLISHED and not request.user.is_staff:
+        raise Http404
+    others = Column.objects.filter(category=column.category).exclude(pk=column.pk)
+    if not request.user.is_staff:
+        others = others.filter(status=Column.Status.PUBLISHED)
+    return render(
+        request,
+        "chiebukuro/column.html",
+        {
+            **board_context(request, "columns"),
+            "column": column,
+            "links": list(column.links.all()),
+            "others": list(others[:5]),
+            "columns_open": BoardSettings.current().columns_open,
+        },
+    )

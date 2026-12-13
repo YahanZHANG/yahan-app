@@ -72,6 +72,9 @@ urlpatterns = [
     # 設定・プッシュ通知
     path("me/settings/", views.settings_view, name="settings"),
     path("me/kisekae/", views.kisekae, name="kisekae"),
+    path("menu/", views.tab_menu, name="tab_menu"),
+    path("columns/", views.column_list, name="columns"),
+    path("columns/<int:pk>/", views.column_detail, name="column"),
     path("me/thanks/", views.my_thanks, name="my_thanks"),
     path("me/<str:section>/", views.my_list, name="my_list"),
     path("push/subscribe/", views.push_subscribe, name="push_subscribe"),
