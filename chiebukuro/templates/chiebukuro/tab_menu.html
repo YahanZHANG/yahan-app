@@ -1,0 +1,50 @@
+{% extends "chiebukuro/base.html" %}
+{% block title %}下のメニュー | スイス掲示板{% endblock %}
+{% block content %}
+{% if user.is_authenticated %}<p class="cb-back"><a href="{% url 'chiebukuro:me' %}">{% include "chiebukuro/_icon.html" with name="back" %}マイページ</a></p>{% endif %}
+<h1 class="cb-page-title">下のメニューを並べかえる</h1>
+
+<form method="post" class="cb-settings" id="cb-tabmenu">
+    {% csrf_token %}
+    <section class="cb-block cb-block-pad">
+        <p class="cb-sub">スマホの画面下のメニューに置く3つを選べます。いちばん左は HOME、右はしは「その他」です。選ばなかったものは「その他」から開けます。</p>
+        {% if error %}<p class="cb-flash cb-flash-error" role="alert">{{ error }}</p>{% endif %}
+        <div class="cb-tabmenu-slots">
+            {% for number, value in slots %}
+            <label class="cb-tabmenu-slot"><span>{% if number == 1 %}左から2番目{% elif number == 2 %}左から3番目{% else %}左から4番目{% endif %}</span>
+                <select name="tab{{ number }}" data-tabmenu-slot>
+                    {% for key, label in choices %}<option value="{{ key }}" {% if key == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select>
+            </label>
+            {% endfor %}
+        </div>
+        <p class="cb-tabmenu-preview" aria-hidden="true"><span>HOME</span>{% for number, value in slots %}<span class="is-pick" data-tabmenu-preview="{{ number }}">{% for key, label in choices %}{% if key == value %}{{ label }}{% endif %}{% endfor %}</span>{% endfor %}<span>その他</span></p>
+        <p class="cb-sub" data-tabmenu-dup hidden>同じものが2つ選ばれています。3つとも、ちがうものを選んでください。</p>
+        {% if not user.is_authenticated %}<p class="cb-sub">ログインしていないときは、この端末だけに保存されます。</p>{% endif %}
+    </section>
+    <p class="cb-settings-save cb-tabmenu-actions">
+        <button type="submit" name="reset" value="1" class="cb-btn cb-btn-s" formnovalidate>はじめの並びにもどす</button>
+        <button type="submit" class="cb-btn cb-btn-primary">保存する</button>
+    </p>
+</form>
+<script>
+(function () {
+    // 選んだらすぐ、下のプレビューに反映。同じものを2つ選んだら知らせる
+    var form = document.getElementById("cb-tabmenu");
+    var selects = form.querySelectorAll("[data-tabmenu-slot]");
+    var dup = form.querySelector("[data-tabmenu-dup]");
+    function update() {
+        var seen = {}, twice = false;
+        selects.forEach(function (select, index) {
+            var label = select.options[select.selectedIndex].text;
+            form.querySelector('[data-tabmenu-preview="' + (index + 1) + '"]').textContent = label;
+            if (seen[select.value]) twice = true;
+            seen[select.value] = true;
+        });
+        dup.hidden = !twice;
+    }
+    form.addEventListener("change", update);
+    update();
+})();
+</script>
+{% endblock %}

@@ -92,3 +92,43 @@ def home_region(context, user):
     if not label:
         return ""
     return mark_safe(f'<span class="cb-home-region" title="住んでいる地域">📍{escape(label)}</span>')
+
+
+@register.filter
+def column_body(text):
+    """コラムの本文: 空行で段落、「## 」は見出し、「- 」は箇条書き。URL はリンクに (HTML は書けない)"""
+
+    from django.utils.html import escape, urlize
+    from django.utils.safestring import mark_safe
+
+    def inline(line):
+        return urlize(escape(line), nofollow=True).replace("<a ", '<a target="_blank" rel="noopener nofollow" ', 1) if "http" in line else escape(line)
+
+    html = []
+    for block in (text or "").replace("\r\n", "\n").split("\n\n"):
+        lines = [line.strip() for line in block.strip().split("\n") if line.strip()]
+        items = []
+        paragraph = []
+
+        def flush():
+            if items:
+                html.append("<ul>" + "".join(f"<li>{item}</li>" for item in items) + "</ul>")
+                items.clear()
+            if paragraph:
+                html.append("<p>" + "<br>".join(paragraph) + "</p>")
+                paragraph.clear()
+
+        for line in lines:
+            if line.startswith("## "):
+                flush()
+                html.append(f"<h2>{escape(line[3:])}</h2>")
+            elif line.startswith("- "):
+                if paragraph:
+                    flush()
+                items.append(inline(line[2:]))
+            else:
+                if items:
+                    flush()
+                paragraph.append(inline(line))
+        flush()
+    return mark_safe("\n".join(html))

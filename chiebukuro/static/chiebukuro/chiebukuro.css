@@ -1843,3 +1843,112 @@ html[data-yapp-resolved-theme="dark"]:is([data-cb-pattern="seigaiha"], [data-cb-
 /* ポップアップ: 「知らんけど」を左、「回答する」を右に1行で (2026-11-23 Taro) */
 .cb-answerpop-send { flex-wrap: nowrap; }
 .cb-answerpop-send .cb-askpop-send { flex: 1; }
+
+/* ---------- クリスマス (2026-12-13 Taro: 和食のクリスマスのデザインを流用) ----------
+   管理画面「掲示板の設定」の季節のデザイン。自動なら 12/1〜12/26。
+   HOME いちばん上の「質問する」の箱を雪の夜の景色に + どのページもヘッダーの下に電飾 */
+.cb-askline.cb-xmas {
+    position: relative;
+    overflow: hidden;
+    padding: 64px 12px 26px;
+    border: 1px solid rgba(255, 224, 150, .5);
+    background:
+        radial-gradient(55% 50% at 78% 10%, rgba(255, 236, 180, .26), transparent 70%),
+        linear-gradient(180deg, #0B1530 0%, #14284E 45%, #1F4569 78%, #2C5E7A 100%);
+    box-shadow: 0 0 0 3px rgba(200, 40, 40, .14), 0 10px 24px rgba(8, 18, 44, .35);
+}
+.cb-xmas > * { position: relative; z-index: 2; }
+.cb-xmas > .cb-xmas-scene { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.cb-xmas-moon { display: none; position: absolute; top: 28px; right: 22%; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 38% 38%, #FFFBEA, #FBE7A8 70%); box-shadow: 0 0 18px 6px rgba(255, 238, 180, .35); }
+.cb-xmas-star { position: absolute; left: var(--x); top: var(--y); width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 2px rgba(255, 255, 255, .6); animation: cb-xmas-twinkle 3.2s ease-in-out infinite; animation-delay: var(--d); }
+.cb-xmas-lights { position: absolute; top: 4px; left: 0; width: 100%; height: 34px; }
+.cb-xmas-bulbs { position: absolute; top: 4px; left: 0; width: 100%; margin: 0; }
+.cb-xmas-bulbs span, .cb-garland span {
+    position: absolute; width: 8px; height: 11px; margin-left: -4px;
+    border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+    background: #FF5252; color: #FF5252; border-top: 3px solid #2E4636;
+    animation: cb-xmas-bulb 1.6s ease-in-out infinite; animation-delay: calc(var(--i) * -.4s);
+}
+.cb-xmas-bulbs span:nth-child(4n+2), .cb-garland span:nth-child(4n+2) { background: #FFD54F; color: #FFD54F; }
+.cb-xmas-bulbs span:nth-child(4n+3), .cb-garland span:nth-child(4n+3) { background: #69F0AE; color: #69F0AE; }
+.cb-xmas-bulbs span:nth-child(4n+4), .cb-garland span:nth-child(4n+4) { background: #64B5F6; color: #64B5F6; }
+.cb-xmas-snowfield { position: absolute; left: 0; bottom: 0; width: 100%; height: 22px; }
+.cb-xmas-tree { position: absolute; top: 14px; left: 2px; width: 42px; height: 55px; filter: drop-shadow(0 3px 4px rgba(4, 10, 30, .45)); }
+.cb-xmas-tree.is-small { left: auto; right: 4px; top: 26px; width: 32px; height: 42px; }
+.cb-xmas-ball { animation: cb-xmas-blink 2.4s ease-in-out infinite; }
+.cb-xmas-ball.is-2 { animation-delay: -.8s; }
+.cb-xmas-ball.is-3 { animation-delay: -1.6s; }
+.cb-xmas-treestar { transform-box: fill-box; transform-origin: 50% 55%; animation: cb-xmas-treestar 3s ease-in-out infinite; }
+.cb-xmas-snow { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cb-askline.cb-xmas > .cb-xmas-hello {
+    position: absolute; top: 24px; left: 0; right: 0; margin: 0;
+    font-family: "Mountains of Christmas", "Georgia", serif; font-size: 26px; font-weight: 700; line-height: 1.1; letter-spacing: .04em; text-align: center;
+    background: linear-gradient(100deg, #FFD36B 0%, #FFF8DC 45%, #FFC14A 55%, #FFD36B 100%);
+    background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 1px 3px rgba(4, 10, 30, .7));
+    animation: cb-xmas-shine 5s linear infinite;
+}
+.cb-xmas .cb-askline-text { text-shadow: 0 1px 3px rgba(4, 10, 30, .7); }
+.cb-xmas .cb-askline-q { background: #FFD36B; color: #14284E; }
+.cb-xmas .cb-askline-send { background: radial-gradient(circle at 50% 28%, #E0565E, #B3262E 60%, #8A1A22); border: 1px solid #FFD36B; animation: cb-xmas-glow 2.8s ease-in-out infinite; }
+
+/* どのページも: ヘッダーの下に、ゆっくり光る電飾 */
+.cb-garland { position: absolute; left: 0; right: 0; bottom: -9px; height: 14px; pointer-events: none; overflow: hidden; }
+.cb-garland span { top: 0; width: 6px; height: 9px; margin-left: -3px; border-top-width: 2px; }
+
+@keyframes cb-xmas-twinkle { 0%, 100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.2); } }
+@keyframes cb-xmas-bulb { 0%, 100% { opacity: .35; box-shadow: none; } 50% { opacity: 1; box-shadow: 0 2px 10px 3px currentColor; } }
+@keyframes cb-xmas-blink { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes cb-xmas-treestar { 0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 2px #FFE082); } 50% { transform: scale(1.15) rotate(8deg); filter: drop-shadow(0 0 7px #FFE082); } }
+@keyframes cb-xmas-shine { 0% { background-position: 120% 0; } 100% { background-position: -100% 0; } }
+@keyframes cb-xmas-glow { 0%, 100% { box-shadow: 0 0 8px rgba(255, 90, 80, .35); } 50% { box-shadow: 0 0 18px rgba(255, 120, 100, .8); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .cb-xmas, .cb-xmas *, .cb-garland span { animation: none !important; }
+    .cb-xmas-bulbs span, .cb-garland span, .cb-xmas-star { opacity: .9; }
+}
+@media (min-width: 900px) {
+    .cb-askline.cb-xmas { padding-top: 74px; }
+    .cb-askline.cb-xmas > .cb-xmas-hello { top: 26px; font-size: 32px; }
+    .cb-xmas-moon { display: block; top: 12px; width: 26px; height: 26px; right: 9%; }
+    .cb-xmas-tree { width: 60px; height: 78px; left: 10px; top: 8px; }
+    .cb-xmas-tree.is-small { width: 44px; height: 58px; right: 14px; top: 22px; }
+}
+
+/* スマホ下のメニューを選ぶ (2026-12-13 Taro) */
+.cb-moremenu-box .cb-moremenu-edit { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; color: var(--sub); font-size: 14px; }
+.cb-tabmenu-slots { display: grid; gap: 10px; margin: 0; }
+.cb-tabmenu-slot { display: flex; align-items: center; gap: 10px; }
+.cb-tabmenu-slot > span { flex: none; width: 7em; white-space: nowrap; color: var(--sub); font-size: 13px; font-weight: 700; }
+.cb-tabmenu-slot select { flex: 1; min-width: 0; padding: 9px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); font-size: 16px; }
+.cb-tabmenu-preview { display: grid; grid-template-columns: repeat(5, 1fr); margin: 14px 0 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); overflow: hidden; }
+.cb-tabmenu-preview span { padding: 10px 2px; font-size: 11.5px; font-weight: 700; text-align: center; white-space: nowrap; color: var(--sub); }
+.cb-tabmenu-preview .is-pick { color: var(--brand); }
+.cb-tabmenu-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* コラム・リンク集 (2026-12-13 Taro。いまは運営だけ) */
+.cb-staff-only { margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--surface-2); color: var(--sub); font-size: 11px; font-weight: 700; }
+.cb-colgroup { margin-top: 10px; }
+.cb-colrow { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--line); color: var(--text); }
+.cb-colrow:hover { text-decoration: none; background: var(--surface-2); }
+.cb-colrow-main { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.cb-colrow-main strong { font-size: 15.5px; line-height: 1.45; }
+.cb-colrow-main small { color: var(--sub); font-size: 13px; line-height: 1.5; }
+.cb-colrow-tags { display: flex; gap: 4px; flex: none; }
+.cb-coltag { padding: 1px 7px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--sub); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.cb-coltag.is-draft { border-color: var(--pr); color: var(--pr); }
+.cb-column-meta { margin: 0; color: var(--sub); font-size: 13px; font-weight: 700; }
+.cb-column-title { margin: 4px 0 8px; font-size: 21px; line-height: 1.4; }
+.cb-column-lead { margin: 0 0 12px; color: var(--sub); font-size: 15px; }
+.cb-column-body { font-size: 16px; line-height: 1.85; }
+.cb-column-body h2 { margin: 22px 0 6px; padding-left: 10px; border-left: 4px solid var(--brand); font-size: 17px; line-height: 1.5; }
+.cb-column-body p { margin: 0 0 12px; }
+.cb-column-body ul { margin: 0 0 12px; padding-left: 1.3em; }
+.cb-column-body li { margin: 3px 0; }
+.cb-column-body a, .cb-column-links a { overflow-wrap: anywhere; }
+.cb-column-links { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--line); }
+.cb-column-links h2 { margin: 0 0 6px; font-size: 15px; }
+.cb-column-links ul { margin: 0; padding-left: 1.2em; }
+.cb-column-links li { margin: 6px 0; }
+.cb-column-links small { display: block; color: var(--sub); font-size: 13px; }
+.cb-column-ask { margin: 12px 16px; font-size: 14px; color: var(--sub); }
