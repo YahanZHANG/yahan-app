@@ -1,0 +1,65 @@
+{% comment %}新着のゆずりあい・宣伝 (2026-12-19 Taro): 新しく出たものを、HOME で1回だけポップアップで知らせる。
+一度出したものは、この端末では2度と出さない (localStorage cb_newpop_seen)。はじめての端末では、この3日に出たものだけ。
+その回にほかのポップアップ (お礼・お知らせ・質問・今日のひとこと) が出るときは出さず、次の回に。アンケート・回答のお願いより先 (window.cbNewShown)。{% endcomment %}
+{% if new_pop.items or new_pop.notices %}
+<dialog class="cb-daily cb-askpop cb-newpop" id="cb-newpop" aria-labelledby="cb-newpop-title">
+    <div class="cb-daily-box">
+        <button type="button" class="cb-askpop-x" data-newpop-close aria-label="閉じる">×</button>
+        <div class="cb-daily-body">
+            <h2 id="cb-newpop-title" class="cb-newpop-title">新着のお知らせ</h2>
+            <section class="cb-newpop-part" data-newpop-part hidden>
+                <h3>ゆずりあい・貸し借り</h3>
+                <ul class="cb-newpop-list">
+                    {% for item in new_pop.items %}<li data-newpop-id="i{{ item.pk }}" data-newpop-at="{{ item.created_at|date:'U' }}" hidden>{% include "chiebukuro/_item_row.html" %}</li>{% endfor %}
+                </ul>
+                <p class="cb-pollpop-more"><a href="{% url 'chiebukuro:items' %}">ゆずりあいを見る ›</a></p>
+            </section>
+            <section class="cb-newpop-part" data-newpop-part hidden>
+                <h3>宣伝</h3>
+                <ul class="cb-newpop-list">
+                    {% for notice in new_pop.notices %}<li data-newpop-id="n{{ notice.pk }}" data-newpop-at="{{ notice.created_at|date:'U' }}" hidden>{% include "chiebukuro/_notice_row.html" %}</li>{% endfor %}
+                </ul>
+                <p class="cb-pollpop-more"><a href="{% url 'chiebukuro:notices' %}">宣伝を見る ›</a></p>
+            </section>
+        </div>
+    </div>
+</dialog>
+<script>
+(function () {
+    var dialog = document.getElementById("cb-newpop");
+    if (!dialog || !dialog.showModal) return;
+    var KEY = "cb_newpop_seen";
+    var SHOW = 3;  // 種類ごとにいくつまで並べるか
+    var raw;
+    try { raw = localStorage.getItem(KEY); } catch (e) { return; }
+    var seen = [];
+    try { seen = JSON.parse(raw || "[]"); } catch (e) { seen = []; }
+    // はじめての端末: この3日に出たものだけを新着にする
+    var since = raw === null ? Date.now() / 1000 - 3 * 86400 : 0;
+    var fresh = [];
+    dialog.querySelectorAll("[data-newpop-part]").forEach(function (part) {
+        var shown = 0;
+        part.querySelectorAll("[data-newpop-id]").forEach(function (row) {
+            var id = row.dataset.newpopId;
+            if (seen.indexOf(id) >= 0 || Number(row.dataset.newpopAt) < since) return;
+            fresh.push(id);
+            if (shown < SHOW) { row.hidden = false; shown += 1; }
+        });
+        if (shown) part.hidden = false;
+    });
+    var busy = window.cbThanksShown || window.cbNoticeShown || window.cbAskShown || window.cbDailyShown || location.hash;
+    if (!fresh.length || busy) return;
+    window.cbNewShown = true;
+
+    function close() { dialog.close(); }
+    dialog.querySelector("[data-newpop-close]").addEventListener("click", close);
+    dialog.addEventListener("click", function (event) { if (event.target === dialog) close(); });
+    setTimeout(function () {
+        if (document.querySelector("dialog[open]") || (document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName))) { window.cbNewShown = false; return; }
+        // 出したら (並びきらなかったものも) 新着でなくなる。1回だけ
+        try { localStorage.setItem(KEY, JSON.stringify(seen.concat(fresh).slice(-300))); } catch (e) {}
+        dialog.showModal();
+    }, 1500);
+})();
+</script>
+{% endif %}
