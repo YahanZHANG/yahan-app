@@ -567,6 +567,7 @@ class NoticeTests(BoardTestCase):
         self.assertLess(page.index("提携のお店"), page.index("新しい教室"))
         self.assertIn(">PR<", page)
         home = self.client.get(reverse("chiebukuro:home")).content.decode()
+        home = home[home.index("</dialog>", home.index('id="cb-newpop"')):]  # 新着のポップアップ (新しい順) のあと
         self.assertLess(home.index("提携のお店"), home.index("新しい教室"))
 
         self.client.post(url)
@@ -819,6 +820,28 @@ class HomeExtrasTests(BoardTestCase):
         # 選択肢が1つだけはだめ
         self.client.post(reverse("chiebukuro:poll_new"), {"question": "1つだけ", "choice1": "はい"})
         self.assertFalse(Poll.objects.filter(question="1つだけ").exists())
+
+    def test_new_items_and_notices_popup(self):
+        from datetime import timedelta
+
+        from chiebukuro.models import Item, Notice
+
+        # 2026-12-19: 新着のゆずりあい・宣伝は HOME のポップアップで1回だけ (どれを出すかは端末側)
+        self.assertNotContains(self.client.get(reverse("chiebukuro:home")), 'id="cb-newpop"')
+        mine = Item.objects.create(kind="give", genre="kids", title="自分のベビーカー", owner=self.alice)
+        Item.objects.create(kind="give", genre="kids", title="新しいベビーカー", owner=self.bob)
+        Item.objects.create(kind="lend", genre="books", title="古い本", owner=self.bob, created_at=timezone.now() - timedelta(days=10))
+        Item.objects.create(kind="give", genre="other", title="終わった椅子", owner=self.bob, state=Item.State.DONE)
+        Notice.objects.create(kind="lesson", title="ピアノ教室", body="生徒募集", owner=self.bob)
+        Notice.objects.create(kind="shop", title="架空のお店", body="テスト", owner=self.bob, is_sample=True)
+        self.client.force_login(self.alice)
+        html = self.client.get(reverse("chiebukuro:home")).content.decode()
+        self.assertIn('id="cb-newpop"', html)
+        pop = html[html.index('id="cb-newpop"'):html.index("</dialog>", html.index('id="cb-newpop"'))]
+        self.assertIn("新しいベビーカー", pop)
+        self.assertIn("ピアノ教室", pop)
+        for title in (mine.title, "古い本", "終わった椅子", "架空のお店"):
+            self.assertNotIn(title, pop)
 
     def test_popup_notice(self):
         from chiebukuro.models import PopupNotice

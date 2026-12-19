@@ -1952,3 +1952,11 @@ html[data-yapp-resolved-theme="dark"]:is([data-cb-pattern="seigaiha"], [data-cb-
 .cb-column-links li { margin: 6px 0; }
 .cb-column-links small { display: block; color: var(--sub); font-size: 13px; }
 .cb-column-ask { margin: 12px 16px; font-size: 14px; color: var(--sub); }
+
+/* 新着のゆずりあい・宣伝のポップアップ (_newpop.html) */
+.cb-newpop-title { margin: 0 0 10px; padding-right: 34px; font-size: 17px; }
+.cb-newpop-part + .cb-newpop-part { margin-top: 14px; }
+.cb-newpop-part h3 { margin: 0 0 4px; font-size: 13.5px; color: var(--sub); }
+.cb-newpop-list { margin: 0; padding: 0; list-style: none; }
+.cb-newpop-list li + li { border-top: 1px solid var(--line); }
+.cb-newpop .cb-pollpop-more { margin-top: 6px; }

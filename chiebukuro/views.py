@@ -460,6 +460,27 @@ def open_items():
     return Item.objects.filter(status=Status.PUBLISHED).exclude(state=Item.State.DONE)
 
 
+NEW_POP_DAYS = 7
+NEW_POP_LIMIT = 8
+
+
+def new_pop_rows(user, region):
+    """新着のゆずりあい・宣伝のポップアップ (_newpop.html, 2026-12-19 Taro) の候補。
+    この7日に出た、受付中のゆずりあい (貸し借りも) と掲載中の宣伝。自分のもの・テスト用は出さない。
+    どれを出すかは端末側で、一度出したものは2度と出さない"""
+
+    since = timezone.now() - timedelta(days=NEW_POP_DAYS)
+    items = by_region(open_items().filter(state=Item.State.OPEN, created_at__gte=since), region)
+    notices = by_region(active_notices().filter(is_sample=False, created_at__gte=since), region)
+    if getattr(user, "is_authenticated", False):
+        items = items.exclude(owner=user)
+        notices = notices.exclude(owner=user)
+    return {
+        "items": list(items.order_by("-created_at")[:NEW_POP_LIMIT]),
+        "notices": list(notices.order_by("-created_at")[:NEW_POP_LIMIT]),
+    }
+
+
 # =========================================================
 # HOME: 各コーナーの新しいものを少しずつ
 # =========================================================
@@ -503,6 +524,8 @@ def home(request):
             # 回答募集中のアンケート (2026-11-24 Taro: HOME には2つ、まだ答えていないものはポップアップでも)
             "polls": home_polls(request, voter_key),
             "poll_pop": poll_pop_candidates(request, voter_key),
+            # 新着のゆずりあい・宣伝 (2026-12-19 Taro: 新しいものは1回だけポップアップで)
+            "new_pop": new_pop_rows(request.user, region),
             "outings": weekend_outings(limit=6),
             "featured": [card for card in featured_this_week() if card["kind"] != "question"],
             "gives": give_items_with_photo(region),
