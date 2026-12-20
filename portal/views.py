@@ -1330,6 +1330,10 @@ def home(request):
         },
     ]
 
+    if not settings.OUTINGS_PROMOTED:
+        # おでかけは休止中: トップの「COMING SOON」も出さない
+        featured_apps = [app for app in featured_apps if app["key"] != "outings"]
+
     for app in featured_apps:
         app["photo_url"] = portal_card_photo(app["key"])
 

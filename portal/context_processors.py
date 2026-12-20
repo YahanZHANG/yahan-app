@@ -2,6 +2,7 @@ from django.db.utils import (
     OperationalError,
     ProgrammingError,
 )
+from django.conf import settings
 from django.db.models import Q
 from django.urls import reverse
 
@@ -214,3 +215,8 @@ def admin_attention_counts(request):
             "total": sum(group["total"] for group in groups),
         }
     }
+
+
+def yapp_flags(request):
+    """テンプレートで使う Yapp 全体のスイッチ。"""
+    return {"outings_promoted": settings.OUTINGS_PROMOTED}

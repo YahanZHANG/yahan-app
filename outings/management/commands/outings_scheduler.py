@@ -1,12 +1,12 @@
 """
 Run the Outings daily update inside the Render Web Service.
 
-- First attempt at RUN_HOUR_UTC (01:00 UTC = 02:00/03:00 in Zurich).
-- If it fails, retries up to MAX_ATTEMPTS per UTC day, RETRY_MINUTES apart.
-  A rerun is safe: AI results are cached and imported events are skipped.
+- Paused since 2026-12-20: the update runs only when OUTINGS_DAILY_UPDATE=true
+  is set on Render.
+- One attempt at RUN_HOUR_UTC (01:00 UTC = 02:00/03:00 in Zurich). A failure
+  is only written to the log: no retry later that day, no email.
 - A deploy or restart during the night no longer skips the day: the job runs
-  as soon as the scheduler is up and the day has no success yet.
-- Each failure is emailed to ADMIN_NOTIFICATION_EMAIL.
+  as soon as the scheduler is up and the day has no attempt yet.
 - The update runs in a child process, so the memory it uses (Eventfrog
   pages, AI replies) is given back when it ends instead of staying in this
   long-lived process.
@@ -29,14 +29,12 @@ from pathlib import Path
 from django.conf import settings
 from django.core.management.base import BaseCommand
 
-from outings.services.alerts import send_admin_alert
 from chiebukuro.push import run_if_due as run_board_daily_digest
 from washoku.weekly_push import run_if_due as run_washoku_weekly_push
 
 
 RUN_HOUR_UTC = 1
-MAX_ATTEMPTS = 3
-RETRY_MINUTES = 90
+MAX_ATTEMPTS = 1
 CHECK_INTERVAL_SECONDS = 60
 KEEP_MARKERS_DAYS = 30
 
@@ -104,10 +102,6 @@ def next_attempt(state_dir, now):
     done = attempts(state_dir, day)
     if len(done) >= MAX_ATTEMPTS:
         return None
-    if done:
-        last = datetime.fromtimestamp(done[-1].stat().st_mtime, tz=timezone.utc)
-        if now - last < timedelta(minutes=RETRY_MINUTES):
-            return None
     return len(done) + 1
 
 
@@ -128,10 +122,13 @@ class Command(BaseCommand):
         state_dir = db_path.parent / "outings_scheduler"
         state_dir.mkdir(parents=True, exist_ok=True)
 
-        self.stdout.write(
-            f"Outings scheduler started. UTC run hour={RUN_HOUR_UTC:02d}:00, "
-            f"up to {MAX_ATTEMPTS} attempts per day"
-        )
+        if settings.OUTINGS_DAILY_UPDATE:
+            self.stdout.write(
+                f"Outings scheduler started. UTC run hour={RUN_HOUR_UTC:02d}:00, "
+                f"{MAX_ATTEMPTS} attempt per day"
+            )
+        else:
+            self.stdout.write("Outings daily update is paused (OUTINGS_DAILY_UPDATE is not true).")
 
         with open(state_dir / "scheduler.lock", "a+", encoding="utf-8") as lock_file:
 
@@ -143,7 +140,7 @@ class Command(BaseCommand):
 
             while True:
                 now = datetime.now(timezone.utc)
-                attempt = next_attempt(state_dir, now)
+                attempt = next_attempt(state_dir, now) if settings.OUTINGS_DAILY_UPDATE else None
                 if attempt is not None:
                     self.run(state_dir, now, attempt)
                     prune(state_dir, now)
@@ -176,14 +173,6 @@ class Command(BaseCommand):
         if not ok:
             self.stderr.write(f"Daily Outings update FAILED: {day} (attempt {attempt})")
             self.stderr.write(details)
-            if attempt < MAX_ATTEMPTS:
-                note = f"{RETRY_MINUTES}分後に自動で再実行します（{attempt}/{MAX_ATTEMPTS}回目）。"
-            else:
-                note = "今日の自動再実行はこれで終わりです。Render のログを確認してください。"
-            send_admin_alert(
-                f"毎日の更新に失敗しました（{day}）",
-                f"{note}\n\n{details[-3000:]}",
-            )
             return
         (state_dir / f"{day}.success").write_text(datetime.now(timezone.utc).isoformat(), encoding="utf-8")
         self.stdout.write(f"Daily Outings update completed: {day}")
