@@ -172,6 +172,7 @@ TEMPLATES = [
                 "outings.context_processors.outings_notifications",
 
                 "config.pwa.app_icons",
+                "portal.context_processors.yapp_flags",
             ],
         },
     },
@@ -455,6 +456,14 @@ DEFAULT_FROM_EMAIL = os.getenv(
 )
 
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
+
+
+# おでかけ (2026-12-20 から休止中)
+# OUTINGS_DAILY_UPDATE=true: 毎晩のイベント取得を動かす (ふだんは止めておく)
+# OUTINGS_PROMOTED=true: Yappトップ・SwissNews・掲示板などにおでかけの案内を出す
+
+OUTINGS_DAILY_UPDATE = os.getenv("OUTINGS_DAILY_UPDATE", "false").lower() == "true"
+OUTINGS_PROMOTED = os.getenv("OUTINGS_PROMOTED", "false").lower() == "true"
 
 
 # Yapp管理者への通知先

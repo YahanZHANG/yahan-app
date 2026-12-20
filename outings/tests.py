@@ -232,18 +232,14 @@ class SchedulerTests(TestCase):
         self.assertIn("--commit", command)
         self.assertEqual(command[command.index("--max-new") + 1], "15")
 
-    def test_retries_after_failure_then_stops(self):
+    def test_no_retry_after_a_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
             state = Path(tmp)
             now = datetime(2026, 10, 19, 1, 0, tzinfo=dt_timezone.utc)
             self.assertIsNone(outings_scheduler.next_attempt(state, now.replace(hour=0)))
             self.assertEqual(outings_scheduler.next_attempt(state, now), 1)
-            marker = state / "2026-10-19.attempt-1"
-            marker.write_text("x")
-            os.utime(marker, (now.timestamp(), now.timestamp()))
-            self.assertIsNone(outings_scheduler.next_attempt(state, now + timedelta(minutes=30)))
-            self.assertEqual(outings_scheduler.next_attempt(state, now + timedelta(minutes=91)), 2)
-            (state / "2026-10-19.success").write_text("ok")
+            (state / "2026-10-19.attempt-1").write_text("x")
+            self.assertIsNone(outings_scheduler.next_attempt(state, now + timedelta(minutes=91)))
             self.assertIsNone(outings_scheduler.next_attempt(state, now + timedelta(hours=5)))
 
     def test_late_start_still_runs_the_day(self):

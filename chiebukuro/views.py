@@ -526,7 +526,7 @@ def home(request):
             "poll_pop": poll_pop_candidates(request, voter_key),
             # 新着のゆずりあい・宣伝 (2026-12-19 Taro: 新しいものは1回だけポップアップで)
             "new_pop": new_pop_rows(request.user, region),
-            "outings": weekend_outings(limit=6),
+            "outings": weekend_outings(limit=6) if django_settings.OUTINGS_PROMOTED else [],
             "featured": [card for card in featured_this_week() if card["kind"] != "question"],
             "gives": give_items_with_photo(region),
             "items": list(by_region(open_items(), region).order_by("-created_at")[:5]),
