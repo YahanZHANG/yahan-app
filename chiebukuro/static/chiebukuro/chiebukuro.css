@@ -1920,7 +1920,6 @@ html[data-yapp-resolved-theme="dark"]:is([data-cb-pattern="seigaiha"], [data-cb-
    絵は static/yapp/newyear.css (和食と共有)。ここは「質問する」の箱に合わせた位置だけ */
 .cb-askline.cb-ny { padding: 62px 12px 24px; }
 .cb-askline.cb-ny > .yapp-ny-hello { position: absolute; top: 20px; left: 0; right: 0; }
-.cb-ny .yapp-ny-sun { top: 14px; bottom: auto; right: 7%; width: 34px; height: 34px; }
 .cb-ny .yapp-ny-clouds { bottom: auto; top: 40px; }
 .cb-ny .yapp-ny-kadomatsu { display: none; }
 .cb-ny .yapp-ny-mountains { height: 30%; }
@@ -1931,7 +1930,6 @@ html[data-yapp-resolved-theme="dark"]:is([data-cb-pattern="seigaiha"], [data-cb-
 @media (min-width: 900px) {
     .cb-askline.cb-ny { padding-top: 72px; }
     .cb-askline.cb-ny > .yapp-ny-hello { top: 22px; }
-    .cb-ny .yapp-ny-sun { width: 44px; height: 44px; right: 9%; top: 12px; }
 }
 
 /* スマホ下のメニューを選ぶ (2026-12-13 Taro) */

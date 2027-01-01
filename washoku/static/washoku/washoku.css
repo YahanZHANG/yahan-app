@@ -5096,7 +5096,6 @@ button.washoku-poll-row:hover {
 /* ---------- HOME上部: お正月 (表示設定の「季節のデザイン」、自動なら 12/30〜1/15) ----------
    絵は static/yapp/newyear.css (掲示板と共有)。ここは和食の箱に合わせた位置とカード */
 .washoku-season-newyear { padding: 24px 12px 12px; }
-.washoku-season-newyear .yapp-ny-sun { top: 20px; bottom: auto; right: 8%; width: 38px; height: 38px; }
 .washoku-season-newyear .yapp-ny-hello { margin-bottom: 2px; }
 .washoku-season-newyear .washoku-pick-title { color: #FFFFFF; text-shadow: 0 2px 6px rgba(30, 10, 40, 0.65); }
 
@@ -5131,7 +5130,6 @@ button.washoku-poll-row:hover {
 }
 @media (min-width: 900px) {
     .washoku-season-newyear { padding-top: 30px; }
-    .washoku-season-newyear .yapp-ny-sun { width: 50px; height: 50px; right: 12%; }
     .washoku-ny-ground { font-size: 21px; }
 }
 
