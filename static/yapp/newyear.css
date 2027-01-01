@@ -1,0 +1,79 @@
+/* お正月のデザイン (2027-01-01 Taro: 掲示板と和食のHOME上部)。templates/includes/newyear_scene.html と一緒に使う。
+   夜明けの空 → スイスの山から昇る初日の出。紅白と金。 */
+.yapp-ny {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 214, 140, 0.6);
+    background:
+        radial-gradient(60% 55% at 84% 78%, rgba(255, 200, 120, 0.45), transparent 70%),
+        linear-gradient(180deg, #1C1B4B 0%, #3C2C6C 32%, #8E3F6E 62%, #D9684F 86%, #F2A65A 100%);
+    box-shadow: 0 0 0 3px rgba(201, 162, 74, 0.22), 0 10px 26px rgba(40, 16, 50, 0.38);
+    color: #FFFFFF;
+}
+.yapp-ny > * { position: relative; z-index: 2; }
+.yapp-ny > .yapp-ny-scene { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+
+.yapp-ny-star {
+    position: absolute; left: var(--x); top: var(--y); width: 3px; height: 3px; border-radius: 50%;
+    background: #FFF; box-shadow: 0 0 6px 2px rgba(255, 255, 255, 0.55);
+    animation: yapp-ny-twinkle 3.4s ease-in-out infinite; animation-delay: var(--d);
+}
+
+/* 初日の出: 山の向こうからゆっくり昇って、光の筋がまわる */
+.yapp-ny-sun {
+    position: absolute; right: 9%; bottom: 14%; width: 46px; height: 46px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 45%, #FFF6D0 0%, #FFD36B 38%, #FF8A3D 72%, #E8452C 100%);
+    box-shadow: 0 0 26px 10px rgba(255, 180, 90, 0.55), 0 0 70px 24px rgba(255, 140, 70, 0.3);
+    animation: yapp-ny-rise 3.2s cubic-bezier(.2, .7, .2, 1) both, yapp-ny-pulse 4s ease-in-out 3.2s infinite;
+}
+.yapp-ny-rays {
+    position: absolute; left: 50%; top: 50%; width: 190px; height: 190px; margin: -95px 0 0 -95px; border-radius: 50%;
+    background: repeating-conic-gradient(rgba(255, 226, 150, 0.32) 0deg 6deg, transparent 6deg 18deg);
+    -webkit-mask: radial-gradient(circle, #000 18%, transparent 68%);
+    mask: radial-gradient(circle, #000 18%, transparent 68%);
+    animation: yapp-ny-spin 40s linear infinite;
+}
+.yapp-ny-clouds { position: absolute; left: 0; bottom: 34%; width: 100%; height: 30px; animation: yapp-ny-drift 14s ease-in-out infinite alternate; }
+.yapp-ny-mountains { position: absolute; left: 0; bottom: 0; width: 100%; height: 34%; }
+
+.yapp-ny-kite {
+    position: absolute; top: 12px; left: 8px; width: 30px; height: 55px;
+    transform-origin: 50% 10%; filter: drop-shadow(0 3px 4px rgba(30, 10, 40, 0.4));
+    animation: yapp-ny-kite 5s ease-in-out infinite;
+}
+.yapp-ny-kadomatsu {
+    position: absolute; bottom: 2px; left: 2px; width: 48px; height: 66px;
+    filter: drop-shadow(0 3px 4px rgba(30, 10, 40, 0.45));
+}
+.yapp-ny-bud { animation: yapp-ny-blink 2.6s ease-in-out infinite; }
+.yapp-ny-bud.is-2 { animation-delay: -1.3s; }
+.yapp-ny-sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* 「謹賀新年」: 筆文字の金 */
+.yapp-ny-hello {
+    margin: 0; font-family: "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    font-size: 26px; font-weight: 400; line-height: 1.15; letter-spacing: 0.18em; text-align: center;
+    background: linear-gradient(100deg, #E8B64C 0%, #FFF6D6 45%, #F2C25A 55%, #E8B64C 100%);
+    background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 1px 3px rgba(30, 10, 40, 0.75));
+    animation: yapp-ny-shine 5s linear infinite;
+}
+
+@keyframes yapp-ny-twinkle { 0%, 100% { opacity: .2; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.2); } }
+@keyframes yapp-ny-rise { from { transform: translateY(46px); opacity: .4; } to { transform: translateY(0); opacity: 1; } }
+@keyframes yapp-ny-pulse { 0%, 100% { box-shadow: 0 0 26px 10px rgba(255, 180, 90, .55), 0 0 70px 24px rgba(255, 140, 70, .3); } 50% { box-shadow: 0 0 34px 14px rgba(255, 196, 110, .7), 0 0 90px 30px rgba(255, 150, 80, .38); } }
+@keyframes yapp-ny-spin { to { transform: rotate(360deg); } }
+@keyframes yapp-ny-drift { from { transform: translateX(-10px); } to { transform: translateX(10px); } }
+@keyframes yapp-ny-kite { 0%, 100% { transform: translate(0, 0) rotate(-6deg); } 50% { transform: translate(4px, -5px) rotate(7deg); } }
+@keyframes yapp-ny-blink { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
+@keyframes yapp-ny-shine { 0% { background-position: 120% 0; } 100% { background-position: -100% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .yapp-ny, .yapp-ny * { animation: none !important; }
+}
+@media (min-width: 900px) {
+    .yapp-ny-hello { font-size: 32px; }
+    .yapp-ny-sun { width: 56px; height: 56px; }
+    .yapp-ny-kite { width: 40px; height: 74px; left: 18px; }
+    .yapp-ny-kadomatsu { width: 64px; height: 88px; left: 10px; }
+}

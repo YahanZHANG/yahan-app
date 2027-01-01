@@ -1915,6 +1915,25 @@ html[data-yapp-resolved-theme="dark"]:is([data-cb-pattern="seigaiha"], [data-cb-
     .cb-xmas-tree.is-small { width: 44px; height: 58px; right: 14px; top: 22px; }
 }
 
+/* ---------- お正月 (2027-01-01 Taro) ----------
+   管理画面「掲示板の設定」の季節のデザイン。自動なら 12/30〜1/15。
+   絵は static/yapp/newyear.css (和食と共有)。ここは「質問する」の箱に合わせた位置だけ */
+.cb-askline.cb-ny { padding: 62px 12px 24px; }
+.cb-askline.cb-ny > .yapp-ny-hello { position: absolute; top: 20px; left: 0; right: 0; }
+.cb-ny .yapp-ny-sun { top: 14px; bottom: auto; right: 7%; width: 34px; height: 34px; }
+.cb-ny .yapp-ny-clouds { bottom: auto; top: 40px; }
+.cb-ny .yapp-ny-kadomatsu { display: none; }
+.cb-ny .yapp-ny-mountains { height: 30%; }
+.cb-ny .cb-askline-text { text-shadow: 0 1px 3px rgba(30, 10, 40, .75); }
+.cb-ny .cb-askline-q { background: #F2C25A; color: #3C2C6C; }
+.cb-ny .cb-askline-tag { background: rgba(255, 255, 255, .25); }
+.cb-ny .cb-askline-send { background: linear-gradient(180deg, #E0453A, #B3262E); border: 1px solid #F2C25A; box-shadow: 0 0 12px rgba(255, 150, 90, .5); }
+@media (min-width: 900px) {
+    .cb-askline.cb-ny { padding-top: 72px; }
+    .cb-askline.cb-ny > .yapp-ny-hello { top: 22px; }
+    .cb-ny .yapp-ny-sun { width: 44px; height: 44px; right: 9%; top: 12px; }
+}
+
 /* スマホ下のメニューを選ぶ (2026-12-13 Taro) */
 .cb-moremenu-box .cb-moremenu-edit { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; color: var(--sub); font-size: 14px; }
 .cb-tabmenu-slots { display: grid; gap: 10px; margin: 0; }

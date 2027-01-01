@@ -9,7 +9,7 @@
 
 {% comment %}クリスマス (2026-12-13 Taro: 和食のクリスマスのデザインを流用)。いちばん上の「質問する」の箱を、雪の夜の景色にする。
 雪は static/yapp/christmas_snow.js (和食と同じ。見えていないとき・「視差効果を減らす」のときは止まる){% endcomment %}
-<form method="post" action="{% url 'chiebukuro:ask' %}" class="cb-askline{% if board_season == 'christmas' %} cb-xmas{% endif %}" data-rules>
+<form method="post" action="{% url 'chiebukuro:ask' %}" class="cb-askline{% if board_season == 'christmas' %} cb-xmas{% elif board_season == 'newyear' %} yapp-ny cb-ny{% endif %}" data-rules>
     {% csrf_token %}
     {% if board_season == "christmas" %}
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap">
@@ -50,6 +50,10 @@
         <canvas class="cb-xmas-snow" data-christmas-snow></canvas>
     </div>
     <p class="cb-xmas-hello" aria-hidden="true">Merry Christmas</p>
+    {% elif board_season == "newyear" %}
+    {% comment %}お正月 (2027-01-01 Taro): 初日の出の空。templates/includes/newyear_scene.html (和食と共有){% endcomment %}
+    {% include "includes/newyear_scene.html" %}
+    <p class="yapp-ny-hello" aria-hidden="true">謹賀新年</p>
     {% endif %}
     <p class="cb-askline-head"><span class="cb-askline-q" aria-hidden="true">?</span><span class="cb-askline-text">気軽に質問してみよう</span>{% if not user.is_authenticated %}<span class="cb-askline-tag">ログイン不要</span>{% endif %}</p>
     <div class="cb-askline-row">

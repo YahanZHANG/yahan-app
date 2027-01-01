@@ -1413,6 +1413,9 @@ class SeasonDesignTests(TestCase):
         self.assertEqual(display.season(date(2026, 12, 1)), "christmas")
         self.assertEqual(display.season(date(2026, 12, 26)), "christmas")
         self.assertEqual(display.season(date(2026, 12, 27)), "")
+        self.assertEqual(display.season(date(2026, 12, 30)), "newyear")
+        self.assertEqual(display.season(date(2027, 1, 15)), "newyear")
+        self.assertEqual(display.season(date(2027, 1, 16)), "")
 
         display.home_season = "none"
         self.assertEqual(display.season(date(2026, 10, 25)), "")
@@ -1421,6 +1424,12 @@ class SeasonDesignTests(TestCase):
         display.save()
         self.assertEqual(display.season(date(2026, 5, 1)), "halloween")
         self.assertContains(self.client.get(reverse("washoku:home")), "Trick or Treat!")
+
+        display.home_season = "newyear"
+        display.save()
+        self.assertContains(self.client.get(reverse("washoku:home")), "謹賀新年")
+        display.home_season = "halloween"
+        display.save()
 
         display.home_season = "autumn"
         display.save()

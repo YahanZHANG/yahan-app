@@ -180,6 +180,28 @@
 <p class="washoku-xmas-ground" aria-hidden="true"><span style="--i: 0">🎄</span><span style="--i: 1">🎁</span><span style="--i: 2">🦌</span><span style="--i: 3">🔔</span><span style="--i: 4">🍰</span><span style="--i: 5">🧦</span><span style="--i: 6">⛄</span></p>
 <script src="{% static 'yapp/christmas_snow.js' %}" defer></script>
 </section>
+{% elif season == "newyear" %}
+{% comment %}お正月 (2027-01-01 Taro): スイスの山から昇る初日の出。絵は templates/includes/newyear_scene.html (掲示板と共有){% endcomment %}
+<section class="washoku-pick-box yapp-ny washoku-season-newyear" aria-labelledby="washoku-pick-title">
+{% include "includes/newyear_scene.html" %}
+<p class="yapp-ny-hello">謹賀新年</p>
+<h2 id="washoku-pick-title" class="washoku-pick-title">今日のごはん、何にする？</h2>
+<nav class="washoku-pickers" aria-label="レシピを選ぶ">
+    <a href="{% url 'washoku:find_by_ingredients' %}" class="washoku-picker">
+        <span aria-hidden="true">🦐</span>
+        <strong>食材で選ぶ</strong>
+    </a>
+    <a href="{% url 'washoku:random_recipe' %}" class="washoku-picker washoku-picker-random">
+        <span aria-hidden="true">🎍</span>
+        <strong>おまかせ</strong>
+    </a>
+    <a href="{% url 'washoku:find_by_nutrition' %}" class="washoku-picker">
+        <span aria-hidden="true">🍵</span>
+        <strong>栄養で選ぶ</strong>
+    </a>
+</nav>
+<p class="washoku-ny-ground" aria-hidden="true"><span style="--i: 0">🎍</span><span style="--i: 1">🍱</span><span style="--i: 2">🐑</span><span style="--i: 3">🪁</span><span style="--i: 4">🍡</span><span style="--i: 5">⛩️</span><span style="--i: 6">🎴</span></p>
+</section>
 {% else %}
 <section class="washoku-pick-box" aria-labelledby="washoku-pick-title">
 <h2 id="washoku-pick-title" class="washoku-pick-title">今日のごはん、何にする？</h2>
