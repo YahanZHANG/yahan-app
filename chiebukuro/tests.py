@@ -999,6 +999,8 @@ class SeasonTests(BoardTestCase):
         self.assertEqual(board.season(datetime.date(2026, 10, 25)), "halloween")
         self.assertEqual(board.season(datetime.date(2026, 12, 10)), "christmas")
         self.assertEqual(board.season(datetime.date(2027, 1, 3)), "newyear")
+        self.assertEqual(board.season(datetime.date(2027, 1, 15)), "newyear")
+        self.assertEqual(board.season(datetime.date(2027, 1, 16)), "")
         self.assertEqual(board.season(datetime.date(2026, 8, 1)), "nationalday")
         self.assertEqual(board.season(datetime.date(2026, 6, 10)), "")
         board.hero_season = "none"
@@ -1009,6 +1011,16 @@ class SeasonTests(BoardTestCase):
     def test_home_has_no_hero(self):
         response = self.client.get(reverse("chiebukuro:home"))
         self.assertNotContains(response, "cb-hero")
+
+    def test_newyear_ask_box(self):
+        from chiebukuro.models import BoardSettings
+
+        board = BoardSettings.current()
+        board.hero_season = "newyear"
+        board.save()
+        response = self.client.get(reverse("chiebukuro:home"))
+        self.assertContains(response, "謹賀新年")
+        self.assertContains(response, "data-newyear-sky")
 
 class JapanCalendarTests(TestCase):
 

@@ -49,7 +49,7 @@ class BoardSettings(models.Model):
         max_length=20,
         choices=SEASON_CHOICES,
         default="auto",
-        help_text="自動: 春 4/1〜4/25、建国記念日 7/25〜8/1、ハロウィン 10/18〜10/31、秋 11月、クリスマス 12/1〜12/26、お正月 12/30〜1/7",
+        help_text="自動: 春 4/1〜4/25、建国記念日 7/25〜8/1、ハロウィン 10/18〜10/31、秋 11月、クリスマス 12/1〜12/26、お正月 12/30〜1/15",
     )
     columns_open = models.BooleanField(
         "コラムをみんなに見せる",
@@ -150,7 +150,7 @@ class BoardSettings(models.Model):
             return "autumn"
         if month == 12 and day <= 26:
             return "christmas"
-        if (month == 12 and day >= 30) or (month == 1 and day <= 7):
+        if (month == 12 and day >= 30) or (month == 1 and day <= 15):
             return "newyear"
         return ""
 

@@ -1,0 +1,47 @@
+{% load static %}{% comment %}
+お正月のデザイン (2027-01-01 Taro: 掲示板と和食のHOME上部)。スイスの山から昇る初日の出 + 門松 + 凧 + 金箔と梅の花びら。
+使い方: 箱に class="yapp-ny" を付けて、中でこれを include する。文字は .yapp-ny-hello を別に置く。
+CSS は static/yapp/newyear.css、金箔は static/yapp/newyear_sky.js (見えていないとき・「視差効果を減らす」のときは止まる)
+{% endcomment %}<link rel="stylesheet" href="{% static 'yapp/newyear.css' %}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&text=%E8%AC%B9%E8%B3%80%E6%96%B0%E5%B9%B4&display=swap">
+<div class="yapp-ny-scene" aria-hidden="true">
+    <span class="yapp-ny-star" style="--x: 7%; --y: 14%; --d: 0s"></span>
+    <span class="yapp-ny-star" style="--x: 31%; --y: 8%; --d: -1.2s"></span>
+    <span class="yapp-ny-star" style="--x: 55%; --y: 18%; --d: -2.1s"></span>
+    <span class="yapp-ny-star" style="--x: 68%; --y: 6%; --d: -0.7s"></span>
+    <span class="yapp-ny-sun"><span class="yapp-ny-rays"></span></span>
+    <svg class="yapp-ny-clouds" viewBox="0 0 400 60" preserveAspectRatio="none">
+        <path d="M-10 30 Q30 18 70 28 T150 26 Q170 20 190 27" fill="none" stroke="#FFD9A8" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+        <path d="M230 44 Q270 34 310 42 T410 38" fill="none" stroke="#FFE3B8" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+    </svg>
+    <svg class="yapp-ny-mountains" viewBox="0 0 400 100" preserveAspectRatio="none">
+        <path d="M0 62 L34 40 L58 52 L96 22 L128 48 L160 34 L196 56 L236 28 L262 42 L300 18 L338 46 L372 34 L400 44 L400 100 L0 100 Z" fill="#6B4A7E" opacity="0.75"/>
+        <path d="M0 78 L46 50 L70 62 L118 34 L150 58 L186 46 L222 70 L262 44 L290 58 L330 36 L366 60 L400 52 L400 100 L0 100 Z" fill="#3A2C5C"/>
+        <path d="M118 34 L131 44 L124 43 L118 48 L112 43 L105 44 Z M262 44 L272 52 L266 51 L261 55 L256 51 L251 52 Z M330 36 L343 46 L336 45 L330 50 L324 45 L317 46 Z M46 50 L56 57 L50 56 L45 60 L40 56 L36 57 Z" fill="#F6EAF2"/>
+    </svg>
+    <svg class="yapp-ny-kite" viewBox="0 0 60 110">
+        <path d="M30 56 Q24 72 32 86 Q40 98 30 108" fill="none" stroke="#FFE3B8" stroke-width="1.5"/>
+        <path d="M31 68 l-6 3 l6 2 Z M31 84 l6 3 l-6 2 Z" fill="#E53935"/>
+        <rect x="8" y="4" width="44" height="52" rx="3" fill="#FFF7EA" stroke="#C62828" stroke-width="2.5"/>
+        <circle cx="30" cy="30" r="12" fill="#D32F2F"/>
+        <path d="M8 4 L52 56 M52 4 L8 56" stroke="#C9A24A" stroke-width="1" opacity="0.5"/>
+    </svg>
+    <svg class="yapp-ny-kadomatsu" viewBox="0 0 80 110">
+        <path d="M8 66 Q2 56 14 50 Q10 40 22 38 Q24 30 34 34 Q40 26 48 34 Q58 30 60 40 Q72 40 68 50 Q78 56 72 66 Z" fill="#2E7D4F"/>
+        <path d="M14 58 Q28 50 40 56 Q52 50 66 58" fill="none" stroke="#1B5E3A" stroke-width="2"/>
+        <g>
+            <path d="M26 74 L26 30 L34 18 L34 74 Z" fill="#7CB342"/>
+            <path d="M38 74 L38 8 L46 -4 L46 74 Z" fill="#8BC34A"/>
+            <path d="M50 74 L50 24 L58 12 L58 74 Z" fill="#7CB342"/>
+            <path d="M26 30 L34 18 L34 22 L26 34 Z M38 8 L46 -4 L46 0 L38 12 Z M50 24 L58 12 L58 16 L50 28 Z" fill="#E6F2C8"/>
+            <path d="M26 50 h8 M38 46 h8 M50 52 h8" stroke="#558B2F" stroke-width="1.5"/>
+        </g>
+        <circle class="yapp-ny-bud" cx="16" cy="52" r="3.2" fill="#F06292"/>
+        <circle class="yapp-ny-bud is-2" cx="66" cy="56" r="3" fill="#FFFFFF"/>
+        <path d="M12 72 L68 72 L62 108 L18 108 Z" fill="#C9A24A"/>
+        <path d="M14 80 L66 80 M15 88 L65 88 M16 96 L64 96 M17 104 L63 104" stroke="#9C7A2E" stroke-width="1.5"/>
+        <path d="M12 76 L68 76" stroke="#C62828" stroke-width="3"/>
+    </svg>
+    <canvas class="yapp-ny-sky" data-newyear-sky></canvas>
+</div>
+<script src="{% static 'yapp/newyear_sky.js' %}" defer></script>

@@ -396,6 +396,7 @@ class AppPopup(models.Model):
         ("swiss-board", "スイス知恵袋（掲示板）"),
         ("outings", "おでかけ"),
         ("top", "Yappトップ"),
+        ("all", "すべてのアプリ（1回閉じたら、ほかのアプリでも出ない）"),
     ]
 
     FREQUENCY_ONCE = "once"
@@ -488,7 +489,9 @@ class AppPopup(models.Model):
         home = request.path == ("/" if app == "top" else f"/{app}/")
 
         now = timezone.now()
-        popups = cls.objects.filter(app=app, is_active=True).filter(
+        # 「すべてのアプリ」は1つの行なので、どのアプリで閉じても同じ記録になり、ほかのアプリでは出ない。
+        # 並び順は app 順なので "all" が先に来る
+        popups = cls.objects.filter(app__in=[app, "all"], is_active=True).filter(
             Q(starts_at__isnull=True) | Q(starts_at__lte=now),
             Q(ends_at__isnull=True) | Q(ends_at__gt=now),
         )

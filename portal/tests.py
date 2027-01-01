@@ -360,9 +360,33 @@ class ManageAppsReturnTests(TestCase):
 
 class AppPopupTests(TestCase):
 
+    def test_all_apps_popup_is_one_row_on_every_app_home(self):
+        from portal.models import AppPopup
+
+        greeting = AppPopup.objects.get(app="all")  # 2027年の新年のあいさつ (0012)
+        self.assertEqual(greeting.frequency, "once")
+        self.assertEqual(greeting.ends_at.date().isoformat(), "2027-01-15")  # UTC なので 1/15 23:00
+
+        factory = RequestFactory()
+        with self.settings(USE_TZ=True):
+            from unittest import mock
+
+            from django.utils import timezone
+
+            during = timezone.make_aware(timezone.datetime(2027, 1, 10, 12, 0))
+            after = timezone.make_aware(timezone.datetime(2027, 1, 16, 0, 30))
+            for path in ["/", "/news/", "/washoku/", "/swiss-board/", "/outings/"]:
+                request = factory.get(path)
+                request.user = AnonymousUser()
+                with mock.patch("django.utils.timezone.now", return_value=during):
+                    self.assertIn(greeting, AppPopup.for_request(request), path)
+                with mock.patch("django.utils.timezone.now", return_value=after):
+                    self.assertNotIn(greeting, AppPopup.for_request(request), path)
+
     def test_popup_shows_on_its_app_home_only(self):
         from portal.models import AppPopup
 
+        AppPopup.objects.all().delete()  # 移行で入る新年のあいさつ (期間限定) を除く
         AppPopup.objects.create(app="news", is_active=True, title="ニュースのお知らせ")
         AppPopup.objects.create(app="news", is_active=False, title="出さないお知らせ")
         AppPopup.objects.create(app="news", is_active=True, title="会員だけ", audience="members")
